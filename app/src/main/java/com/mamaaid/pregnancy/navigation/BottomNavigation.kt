@@ -1,193 +1,109 @@
+/*
+ * Copyright 2025 Clarke K.
+ * Licensed under the Apache License, Version 2.0. See the LICENSE file.
+ */
 package com.mamaaid.pregnancy.navigation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.ChildCare
-import androidx.compose.material.icons.filled.HelpOutline
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.navigation.NavController
-import androidx.navigation.compose.currentBackStackEntryAsState
-import com.mamaaid.pregnancy.data.LanguageManager
-import com.mamaaid.pregnancy.ui.theme.WarmCream
-import com.mamaaid.pregnancy.ui.theme.CharcoalGray
-import com.mamaaid.pregnancy.ui.theme.SoftPink
-import com.mamaaid.pregnancy.ui.theme.Typography
+import com.mamaaid.pregnancy.R
+import com.mamaaid.pregnancy.content.Strings
+import com.mamaaid.pregnancy.data.Tr
+import com.mamaaid.pregnancy.ui.components.text
 import kotlinx.coroutines.delay
 
-sealed class BottomNavItem(
-    val route: String,
-    val titleKey: String,
-    val icon: ImageVector
-) {
-    object Home : BottomNavItem(
-        route = "home",
-        titleKey = "home",
-        icon = Icons.Default.Apps
-    )
-    
-    object Mother : BottomNavItem(
-        route = "mother",
-        titleKey = "mother",
-        icon = Icons.Default.Person
-    )
-    
-    object Child : BottomNavItem(
-        route = "child",
-        titleKey = "child",
-        icon = Icons.Default.ChildCare
-    )
-    
-    object FAQ : BottomNavItem(
-        route = "faq",
-        titleKey = "faq",
-        icon = Icons.Default.HelpOutline
-    )
-    /*
-    object Contact : BottomNavItem(
-        route = "contact",
-        titleKey = "contact",
-        icon = Icons.Default.LocalHospital
-    )
-    */
-
+enum class Tab(val route: String, val title: Tr, @DrawableRes val icon: Int) {
+    HOME("home", Strings.home, R.drawable.ic_home),
+    MOTHER("mother", Strings.mother, R.drawable.ic_pregnant_woman),
+    CHILD("child", Strings.child, R.drawable.ic_child_care),
+    HELP("help", Strings.help, R.drawable.ic_support),
 }
 
-val bottomNavItems = listOf(
-    BottomNavItem.Home,
-    BottomNavItem.Mother,
-    BottomNavItem.Child,
-    BottomNavItem.FAQ
-)
+/** The icons carry the meaning too, so the labels stop growing before they run into each other. */
+@Composable
+private fun TabLabel(title: String) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, density.fontScale.coerceAtMost(1.15f))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+    }
+}
 
 @Composable
-fun BottomNavigation(navController: NavController, languageManager: LanguageManager) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-    
-    var faqClickCount by remember { mutableStateOf(0) }
-    var showPopup by remember { mutableStateOf(false) }
-    
-    // Reset FAQ click count after 3 seconds of inactivity
-    LaunchedEffect(faqClickCount) {
-        if (faqClickCount > 0) {
+fun BottomNavigation(currentRoute: String?, onSelect: (Tab) -> Unit) {
+    var helpTaps by remember { mutableIntStateOf(0) }
+    var showWayback by remember { mutableStateOf(false) }
+
+    // Forget the taps after 3 seconds of inactivity
+    LaunchedEffect(helpTaps) {
+        if (helpTaps > 0) {
             delay(3000)
-            faqClickCount = 0
+            helpTaps = 0
         }
     }
-    
-    // Auto-hide popup after 3 seconds
-    LaunchedEffect(showPopup) {
-        if (showPopup) {
+    LaunchedEffect(showWayback) {
+        if (showWayback) {
             delay(3000)
-            showPopup = false
+            showWayback = false
         }
     }
-    
-    Box {
-        NavigationBar(
-            containerColor = WarmCream
-        ) {
-            bottomNavItems.forEach { item ->
-                NavigationBarItem(
-                    icon = {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = languageManager.getTranslation(item.titleKey),
-                            tint = CharcoalGray
-                        )
-                    },
-                    label = {
-                                            Text(
-                        text = languageManager.getTranslation(item.titleKey),
-                        style = Typography.labelSmall,
-                        color = CharcoalGray
-                    )
-                    },
-                    selected = currentRoute == item.route,
-                    onClick = {
-                        if (item.route == "faq") {
-                            faqClickCount++
-                            if (faqClickCount >= 6) {
-                                showPopup = true
-                                faqClickCount = 0
-                            }
-                        }
-                        
-                        if (currentRoute != item.route) {
-                            navController.navigate(item.route) {
-                                popUpTo(navController.graph.startDestinationRoute!!) {
-                                    saveState = false
-                                }
-                                launchSingleTop = true
-                                restoreState = false
-                            }
-                        }
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = CharcoalGray,
-                        selectedTextColor = CharcoalGray,
-                        unselectedIconColor = CharcoalGray.copy(alpha = 0.6f),
-                        unselectedTextColor = CharcoalGray.copy(alpha = 0.6f),
-                        indicatorColor = SoftPink.copy(alpha = 0.3f)
-                    )
-                )
-            }
+
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        Tab.entries.forEach { tab ->
+            val title = tab.title.text
+            NavigationBarItem(
+                selected = currentRoute == tab.route,
+                onClick = {
+                    if (tab == Tab.HELP && ++helpTaps >= 6) {
+                        showWayback = true
+                        helpTaps = 0
+                    }
+                    if (currentRoute != tab.route) onSelect(tab)
+                },
+                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                label = { TabLabel(title) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
         }
-        
-        // Popup dialog
-        if (showPopup) {
-            Dialog(
-                onDismissRequest = { showPopup = false },
-                properties = DialogProperties(
-                    dismissOnBackPress = true,
-                    dismissOnClickOutside = true
+    }
+
+    // The version 1 easter egg: tap the last tab six times.
+    if (showWayback) {
+        Dialog(onDismissRequest = { showWayback = false }) {
+            Surface(shape = MaterialTheme.shapes.medium) {
+                Text(
+                    text = "⏳Sherman — set the Wayback Machine to version 1.0⌛🌪️",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(20.dp),
                 )
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            color = WarmCream,
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = "⏳Sherman — set the Wayback Machine to version 1.0⌛🌪️",
-                        style = Typography.bodyLarge,
-                        color = CharcoalGray,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
             }
         }
     }
 }
-
-/*
-*   Copyright 2025 Clarke K.
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-
-*
-* */
