@@ -79,7 +79,8 @@ class ProfileStore(context: Context) {
     fun setDoseGiven(id: String, given: Boolean) =
         updateDoses(if (given) givenDoses + id else givenDoses - id)
 
-    fun setDosesGiven(ids: Collection<String>) = updateDoses(givenDoses + ids)
+    fun setDosesGiven(ids: Collection<String>, given: Boolean = true) =
+        updateDoses(if (given) givenDoses + ids else givenDoses - ids.toSet())
 
     fun setVisitDone(number: Int, done: Boolean) =
         updateVisits(if (done) doneVisits + "$number" else doneVisits - "$number")

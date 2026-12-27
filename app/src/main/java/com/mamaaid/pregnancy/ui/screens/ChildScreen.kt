@@ -4,8 +4,9 @@
  */
 package com.mamaaid.pregnancy.ui.screens
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,15 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -32,14 +27,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.mamaaid.pregnancy.R
 import com.mamaaid.pregnancy.content.Strings
 import com.mamaaid.pregnancy.content.VaccineContent
 import com.mamaaid.pregnancy.data.ProfileStore
@@ -48,252 +41,252 @@ import com.mamaaid.pregnancy.domain.VaccineKind
 import com.mamaaid.pregnancy.domain.VaccineVisit
 import com.mamaaid.pregnancy.domain.Vaccines
 import com.mamaaid.pregnancy.domain.VisitStatus
-import com.mamaaid.pregnancy.ui.components.ClothProgress
-import com.mamaaid.pregnancy.ui.components.Expandable
-import com.mamaaid.pregnancy.ui.components.LinkCard
+import com.mamaaid.pregnancy.ui.cloth.Diamond
+import com.mamaaid.pregnancy.ui.components.CapFontScale
+import com.mamaaid.pregnancy.ui.components.Edge
+import com.mamaaid.pregnancy.ui.components.FieldPage
 import com.mamaaid.pregnancy.ui.components.LocalToday
-import com.mamaaid.pregnancy.ui.components.Page
-import com.mamaaid.pregnancy.ui.components.PageHeader
-import com.mamaaid.pregnancy.ui.components.ScreenPadding
+import com.mamaaid.pregnancy.ui.components.PlusMinus
+import com.mamaaid.pregnancy.ui.components.PointedButton
+import com.mamaaid.pregnancy.ui.components.RailRow
+import com.mamaaid.pregnancy.ui.components.RailWidth
+import com.mamaaid.pregnancy.ui.components.RollingNumber
+import com.mamaaid.pregnancy.ui.components.Section
+import com.mamaaid.pregnancy.ui.components.TextLink
+import com.mamaaid.pregnancy.ui.components.TopRow
+import com.mamaaid.pregnancy.ui.components.Unfold
 import com.mamaaid.pregnancy.ui.components.text
 import com.mamaaid.pregnancy.ui.components.with
+import com.mamaaid.pregnancy.ui.theme.LocalFields
 
 @Composable
 fun ChildScreen(profile: ProfileStore, onAddBirthDate: () -> Unit) {
+    val fields = LocalFields.current
     val schedule = Vaccines.schedule(profile.malariaOffered)
+    val doses = schedule.values.flatten()
     val birth = profile.birthDate
     val nextVisit = if (birth == null) null else Vaccines.nextVisit(schedule, profile.givenDoses)
+    val nextDose = if (birth == null) null else doses.firstOrNull { it.id !in profile.givenDoses }
 
-    Page {
-        PageHeader(Strings.childTitle.text)
-        Text(
-            Strings.childBody.text,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(horizontal = ScreenPadding).padding(bottom = 16.dp),
-        )
-
-        if (birth == null) {
-            LinkCard(
-                icon = R.drawable.ic_calendar,
-                title = Strings.addBirthDate.text,
-                body = Strings.addBirthDateBody.text,
-                onClick = onAddBirthDate,
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
-                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Spacer(Modifier.height(16.dp))
-        } else {
-            VaccineCloth(profile)
-            Text(
-                vaccineProgress(profile),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = 14.dp),
-            )
-            Text(
-                Strings.tickFromCard.text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = 2.dp, bottom = 14.dp),
-            )
+    FieldPage(
+        field = fields.child,
+        header = {
+            Column {
+                TopRow(Strings.childTitle.text)
+                Column(Modifier.padding(horizontal = Edge).padding(top = 10.dp, bottom = 24.dp)) {
+                    if (birth == null) {
+                        Text(Strings.addBirthDateBody.text, style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(16.dp))
+                        PointedButton(
+                            Strings.addBirthDate.text,
+                            onAddBirthDate,
+                            container = fields.onField,
+                            content = fields.child,
+                        )
+                    } else {
+                        GivenCount(doses.count { it.id in profile.givenDoses }, doses.size)
+                    }
+                }
+            }
+        },
+    ) {
+        Section {
+            schedule.entries.forEachIndexed { index, (visit, visitDoses) ->
+                // The birth date is part of the key so that adding it opens the visit that is due.
+                key(visit, birth) {
+                    VisitSection(visit, visitDoses, index, profile, nextDose, startsOpen = visit == nextVisit)
+                }
+            }
+            Column(Modifier.padding(horizontal = Edge).padding(top = 28.dp)) {
+                if (birth != null) {
+                    Text(Strings.tickFromCard.text, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(12.dp))
+                }
+                Text(Strings.childBody.text, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(12.dp))
+                Text(VaccineContent.girlsAtTen.text, style = MaterialTheme.typography.bodyMedium)
+                if (!profile.malariaOffered) {
+                    TextLink(Strings.malariaShow.text, onClick = { profile.updateMalariaOffered(true) })
+                }
+            }
         }
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        schedule.forEach { (visit, doses) ->
-            // The birth date is part of the key so that adding it opens the visit that is due.
-            key(visit, birth) { VisitSection(visit, doses, profile, startsOpen = visit == nextVisit) }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-
-        if (!profile.malariaOffered) {
-            TextButton(
-                onClick = { profile.updateMalariaOffered(true) },
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            ) { Text(Strings.malariaShow.text) }
-        }
-        Text(
-            VaccineContent.girlsAtTen.text,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = ScreenPadding).padding(top = 20.dp),
-        )
     }
 }
 
+/** The number rolls over each time a vaccine is ticked. */
 @Composable
-private fun vaccineProgress(profile: ProfileStore): String {
-    val doses = Vaccines.schedule(profile.malariaOffered).values.flatten()
-    return Strings.dosesGiven.with(doses.count { it.id in profile.givenDoses }, doses.size)
-}
-
-/** One diamond for each vaccine on the schedule. */
-@Composable
-fun VaccineCloth(profile: ProfileStore) {
-    val doses = Vaccines.schedule(profile.malariaOffered).values.flatten()
-    ClothProgress(
-        done = doses.count { it.id in profile.givenDoses },
-        total = doses.size,
-        columns = if (doses.size % 8 == 0) 8 else 10,
-        description = vaccineProgress(profile),
-    )
+private fun GivenCount(given: Int, total: Int) {
+    val spoken = Strings.dosesGiven.with(given, total)
+    Row(
+        Modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        CapFontScale(1.15f) { RollingNumber(given, MaterialTheme.typography.displayMedium) }
+        Text(
+            Strings.ofGiven.with(total),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+    }
 }
 
 @Composable
 private fun VisitSection(
     visit: VaccineVisit,
     doses: List<Dose>,
+    index: Int,
     profile: ProfileStore,
+    nextDose: Dose?,
     startsOpen: Boolean,
 ) {
     val birth = profile.birthDate
+    val haptics = LocalHapticFeedback.current
     val status = birth?.let { Vaccines.status(visit, doses, it, profile.givenDoses, LocalToday.current) }
     // Until something is ticked, an empty list means a new user, not a child who missed everything.
     val urgent = status == VisitStatus.LATE && profile.givenDoses.isNotEmpty()
-    var expanded by rememberSaveable { mutableStateOf(startsOpen) }
+    val allGiven = doses.all { it.id in profile.givenDoses }
+    val name = VaccineContent.visits.getValue(visit).text
+    var open by rememberSaveable { mutableStateOf(startsOpen) }
 
-    Expandable(
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (status != null) {
-                    VisitMarker(status, urgent)
-                    Spacer(Modifier.width(14.dp))
-                }
-                Column {
-                    Text(VaccineContent.visits.getValue(visit).text, style = MaterialTheme.typography.titleMedium)
-                    if (birth != null && status != null) {
-                        val date = visit.dateFor(birth).text
-                        val showsStatus = status != VisitStatus.UPCOMING
-                        Text(
-                            text = if (showsStatus) "${Strings.statuses.getValue(status).text}. $date" else date,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (urgent) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
-                }
+    // The large diamond stands for the whole visit. Tapping it ticks everything given that day.
+    RailRow(
+        strip = index,
+        rail = {
+            Box(
+                if (birth == null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .toggleable(value = allGiven, role = Role.Checkbox) { given ->
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            profile.setDosesGiven(doses.map { it.id }, given)
+                        }
+                        .semantics { contentDescription = name }
+                },
+            ) {
+                Diamond(allGiven, strip = index, size = RailWidth, isNext = nextDose?.visit == visit, row = index)
             }
         },
     ) {
-        Column(Modifier.padding(bottom = 12.dp)) {
-            if (status == VisitStatus.LATE) {
-                Text(
-                    Strings.lateHelp.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(horizontal = ScreenPadding).padding(bottom = 8.dp),
-                )
-            }
-            doses.forEach { dose ->
-                key(dose.id) { DoseRow(dose, profile, canTick = birth != null) }
-            }
-
-            val missing = doses.filter { it.id !in profile.givenDoses }
-            if (birth != null && missing.size > 1) {
-                OutlinedButton(
-                    onClick = { profile.setDosesGiven(missing.map { it.id }) },
-                    modifier = Modifier.padding(horizontal = ScreenPadding, vertical = 8.dp),
-                ) { Text(Strings.markAllGiven.text) }
-            }
-            if (doses.all { it.kind == VaccineKind.MALARIA } && missing.isNotEmpty()) {
-                TextButton(
-                    onClick = { profile.updateMalariaOffered(false) },
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                ) { Text(Strings.malariaNotOffered.text) }
-            }
-        }
-    }
-}
-
-/** The same diamond as the cloth: woven when done, only outlined when not. */
-@Composable
-private fun VisitMarker(status: VisitStatus, urgent: Boolean) {
-    val color = when {
-        urgent -> MaterialTheme.colorScheme.error
-        status == VisitStatus.GIVEN -> MaterialTheme.colorScheme.primary
-        status == VisitStatus.UPCOMING -> MaterialTheme.colorScheme.outline
-        else -> MaterialTheme.colorScheme.tertiary
-    }
-    Canvas(Modifier.size(20.dp)) {
-        val path = Path().apply {
-            moveTo(size.width / 2, 0f)
-            lineTo(size.width, size.height / 2)
-            lineTo(size.width / 2, size.height)
-            lineTo(0f, size.height / 2)
-            close()
-        }
-        if (status == VisitStatus.GIVEN) {
-            drawPath(path, color)
-        } else {
-            drawPath(path, color, style = Stroke(2.dp.toPx()))
-        }
-    }
-}
-
-@Composable
-private fun DoseRow(dose: Dose, profile: ProfileStore, canTick: Boolean) {
-    val info = VaccineContent.info(dose)
-    val name = info.name.text
-    val label = VaccineContent.cardLabel(dose)
-    var open by rememberSaveable { mutableStateOf(false) }
-    val turn by animateFloatAsState(if (open) 180f else 0f, label = "arrow")
-
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (canTick) {
-            Checkbox(
-                checked = dose.id in profile.givenDoses,
-                onCheckedChange = { profile.setDoseGiven(dose.id, it) },
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .semantics { contentDescription = "$name, $label" },
-            )
-        }
         Row(
             Modifier
                 .weight(1f)
-                .clickable(
-                    onClickLabel = if (open) Strings.showLess.text else Strings.showMore.text,
-                    onClick = { open = !open },
-                )
-                .heightIn(min = 56.dp)
-                .padding(start = if (canTick) 4.dp else ScreenPadding, end = ScreenPadding)
-                .padding(vertical = 8.dp),
+                .clickable(onClickLabel = (if (open) Strings.showLess else Strings.showMore).text) { open = !open }
+                .heightIn(min = RailWidth)
+                .padding(start = 16.dp, end = Edge, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(name, style = MaterialTheme.typography.titleLarge)
+                if (birth != null && status != null) {
+                    val date = visit.dateFor(birth).text
+                    Text(
+                        text = if (status == VisitStatus.UPCOMING) {
+                            date
+                        } else {
+                            "${Strings.statuses.getValue(status).text}. $date"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (urgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Icon(
-                painterResource(R.drawable.ic_expand_more),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.rotate(turn),
-            )
+            Spacer(Modifier.width(12.dp))
+            PlusMinus(open)
         }
     }
-    AnimatedVisibility(open) {
-        Column(Modifier.padding(start = if (canTick) 60.dp else ScreenPadding, end = ScreenPadding, bottom = 12.dp)) {
-            Detail(Strings.protectsAgainst.text, info.protects.text)
-            Detail(Strings.whatHappens.text, info.expect.text)
-            VaccineContent.note(dose)?.let { Detail(Strings.alsoKnow.text, it.text) }
+    Unfold(open) {
+        Column {
+            if (status == VisitStatus.LATE) {
+                RailRow(index) {
+                    Text(
+                        Strings.lateHelp.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(start = 16.dp, end = Edge, bottom = 10.dp),
+                    )
+                }
+            }
+            doses.forEachIndexed { row, dose ->
+                key(dose.id) {
+                    DoseRow(dose, index, row, profile, isNext = dose == nextDose, canTick = birth != null)
+                }
+            }
+            if (birth != null && !allGiven && doses.all { it.kind == VaccineKind.MALARIA }) {
+                RailRow(index) {
+                    TextLink(
+                        Strings.malariaNotOffered.text,
+                        onClick = { profile.updateMalariaOffered(false) },
+                        modifier = Modifier.padding(start = 16.dp, end = Edge),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val DoseDiamond = 54.dp
+
+@Composable
+private fun DoseRow(
+    dose: Dose,
+    strip: Int,
+    row: Int,
+    profile: ProfileStore,
+    isNext: Boolean,
+    canTick: Boolean,
+) {
+    val info = VaccineContent.info(dose)
+    val name = info.name.text
+    val label = VaccineContent.cardLabel(dose)
+    val given = dose.id in profile.givenDoses
+    val haptics = LocalHapticFeedback.current
+    var open by rememberSaveable { mutableStateOf(false) }
+
+    RailRow(
+        strip = strip,
+        rail = {
+            Box(
+                Modifier
+                    .size(RailWidth, DoseDiamond + 8.dp)
+                    .then(
+                        if (canTick) {
+                            Modifier
+                                .toggleable(value = given, role = Role.Checkbox) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    profile.setDoseGiven(dose.id, it)
+                                }
+                                .semantics { contentDescription = "$name, $label" }
+                        } else {
+                            Modifier
+                        },
+                    ),
+                contentAlignment = Alignment.TopCenter,
+            ) { Diamond(given, strip = strip, size = DoseDiamond, isNext = isNext, row = row) }
+        },
+    ) {
+        Column(
+            Modifier
+                .weight(1f)
+                .clickable(onClickLabel = (if (open) Strings.showLess else Strings.showMore).text) { open = !open }
+                .heightIn(min = DoseDiamond + 8.dp)
+                .padding(start = 16.dp, end = Edge, top = 4.dp, bottom = 10.dp),
+        ) {
+            Text(name, style = MaterialTheme.typography.titleSmall)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Unfold(open) {
+                Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                    Detail(Strings.protectsAgainst.text, info.protects.text)
+                    Detail(Strings.whatHappens.text, info.expect.text)
+                    VaccineContent.note(dose)?.let { Detail(Strings.alsoKnow.text, it.text) }
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun Detail(title: String, body: String) {
-    Text(
-        title,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 6.dp),
-    )
+    Text(title, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
     Text(body, style = MaterialTheme.typography.bodyMedium)
 }

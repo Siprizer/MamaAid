@@ -27,6 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 private const val PHONE = "w360dp-h760dp-xhdpi"
 private const val LONG = "w360dp-h1900dp-xhdpi"
 private const val SMALL = "w320dp-h568dp-xhdpi"
+private const val SHARP = "w411dp-h731dp-420dpi"
 
 /** Draws each screen to app/build/screens so changes can be looked at without a phone. */
 @RunWith(RobolectricTestRunner::class)
@@ -88,6 +89,19 @@ class ScreenshotTest {
     @Test @Config(qualifiers = SMALL)
     fun home_small_phone() = shoot("08-home-small-phone", language = Language.LUGANDA)
 
+    @Test @Config(qualifiers = SMALL)
+    fun home_small_english() = shoot("23-home-small-pregnant", setUp = week24)
+
+    // Pictures are easy to get wrong on screens with more pixels than the picture has
+    @Test @Config(qualifiers = SHARP)
+    fun home_sharp_phone() = shoot("26-home-sharp-phone", setUp = week24)
+
+    @Test @Config(qualifiers = SHARP)
+    fun home_baby_sharp_phone() = shoot("27-home-baby-sharp-phone", setUp = baby)
+
+    @Test fun home_new_large_text() = shoot("24-home-new-large-text", fontScale = 1.6f)
+    @Test fun help_dark() = shoot("25-help-dark", route = "help", dark = true)
+
     @Test @Config(qualifiers = LONG)
     fun home_both() = shoot("09-home-pregnant-with-toddler", setUp = {
         saveBirth(today.minusMonths(16))
@@ -105,7 +119,7 @@ class ScreenshotTest {
     fun child_new() = shoot("12-child-new", route = "child")
 
     @Test @Config(qualifiers = LONG)
-    fun child() = shoot("13-child", route = "child", taps = listOf("Pneumonia vaccine"), setUp = baby)
+    fun child() = shoot("13-child", route = "child", taps = listOf("Five-in-one vaccine"), setUp = baby)
 
     @Test @Config(qualifiers = LONG)
     fun child_luganda_dark() =
@@ -119,10 +133,10 @@ class ScreenshotTest {
     fun help() = shoot("15-help", route = "help", taps = listOf("Are vaccines safe for my baby?"))
 
     @Test @Config(qualifiers = LONG)
-    fun danger() = shoot("16-danger", route = "danger")
+    fun danger() = shoot("16-danger", route = "danger/home")
 
     @Test
-    fun danger_luganda() = shoot("17-danger-luganda", route = "danger", language = Language.LUGANDA)
+    fun danger_luganda() = shoot("17-danger-luganda", route = "danger/home", language = Language.LUGANDA)
 
     @Test @Config(qualifiers = LONG)
     fun dates() = shoot("18-dates", route = "dates/none", taps = listOf("My due date"), setUp = week24)
@@ -137,7 +151,7 @@ class ScreenshotTest {
     // The pictures in the README
     @Test fun readme_home() = shoot("readme-home", setUp = week24)
     @Test fun readme_child() = shoot("readme-child", route = "child", setUp = baby)
-    @Test fun readme_danger() = shoot("readme-danger", route = "danger")
+    @Test fun readme_danger() = shoot("readme-danger", route = "danger/home")
     @Test fun readme_mother() = shoot(
         "readme-mother-luganda-dark", route = "mother", language = Language.LUGANDA, dark = true, setUp = week24,
     )

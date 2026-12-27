@@ -28,6 +28,9 @@ object DateText {
 
     fun weekdays(language: Language): List<String> = WEEKDAYS.getValue(language)
 
+    fun short(date: LocalDate, language: Language): String =
+        "${date.dayOfMonth} ${month(date.monthValue, language)}"
+
     fun full(date: LocalDate, language: Language): String =
-        "${date.dayOfMonth} ${month(date.monthValue, language)} ${date.year}"
+        "${short(date, language)} ${date.year}"
 }

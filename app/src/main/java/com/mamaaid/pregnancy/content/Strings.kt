@@ -31,17 +31,17 @@ object Strings {
     // Home
     val whenDue = Tr("When is your baby due?", "Omwana wo asuubirwa ddi?")
     val whenDueBody = Tr(
-        "Add a date to see your week, your clinic visits and your vaccine days.",
-        "Teekamu olunaku olabe wiiki gy'olimu, n'ennaku z'okugenda mu ddwaliro n'okugemesa.",
+        "Add a date to see your week and your clinic visits.",
+        "Teekamu olunaku olabe wiiki gy'olimu n'okugenda mu ddwaliro.",
     )
     val addDate = Tr("Add a date", "Teekamu olunaku")
     val changeDate = Tr("Change date", "Kyusa olunaku")
     val weeksPregnant = Tr("weeks pregnant", "wiiki z'olubuto")
     val weekPregnant = Tr("week pregnant", "wiiki y'olubuto")
-    val weeksToGo = Tr("About %s weeks to go", "Osigazzaayo wiiki nga %s")
-    val oneWeekToGo = Tr("About 1 week to go", "Osigazzaayo wiiki nga emu")
+    val weeksToGo = Tr("About %s weeks to go", "Ebula wiiki nga %s")
+    val oneWeekToGo = Tr("About 1 week to go", "Ebula wiiki nga emu")
     val anyDay = Tr("Your baby could come any day", "Omwana ayinza okujja essaawa yonna")
-    val dueOn = Tr("Due %s", "Osuubirwa okuzaala nga %s")
+    val dueOn = Tr("Due %s", "Okuzaala: %s")
     val dueDatePassed = Tr("Your due date has passed", "Olunaku lwe wasuubirwa okuzaala luyise")
     val pastDueSoon = Tr(
         "If your baby has not come yet, see your health worker this week.",
@@ -53,9 +53,11 @@ object Strings {
     )
     val babyIsBorn = Tr("My baby is born", "Omwana azaaliddwa")
     val bornOn = Tr("Born %s", "Yazaalibwa nga %s")
-    val nextClinicVisit = Tr("Next clinic visit", "Okugenda mu ddwaliro okuddako")
+    val clinicVisitNumber = Tr("Clinic visit %s", "Okugenda mu ddwaliro: %s")
     val nextVaccines = Tr("Next vaccines", "Okugema okuddako")
-    val visitNumberBefore = Tr("Visit %s, before %s", "Omulundi %s, nga %s tannayita")
+    val before = Tr("Before %s", "Nga %s tannayita")
+    val moreForStage = Tr("More for this stage", "Ebirala eby'ekiseera kino")
+    val openList = Tr("Open the list", "Ggulawo olukalala")
     val goodToKnow = Tr("Good to know now", "By'osaanye okumanya kati")
     val weeksProgress = Tr("%s of %s weeks", "Wiiki %s ku %s")
 
@@ -96,13 +98,24 @@ object Strings {
         Trimester.SECOND to Tr("Second trimester", "Emyezi 3 egiddako"),
         Trimester.THIRD to Tr("Third trimester", "Emyezi 3 egisembayo"),
     )
-    val trimesterWeeks = mapOf(
-        Trimester.FIRST to Tr("Up to 12 weeks", "Okutuuka ku wiiki 12"),
-        Trimester.SECOND to Tr("Weeks 13 to 27", "Wiiki 13 okutuuka ku 27"),
-        Trimester.THIRD to Tr("Week 28 to birth", "Wiiki 28 okutuuka ku kuzaala"),
+    val trimesterShort = mapOf(
+        Trimester.FIRST to Tr("First", "Egisooka"),
+        Trimester.SECOND to Tr("Second", "Egiddako"),
+        Trimester.THIRD to Tr("Third", "Egisembayo"),
     )
     val afterBirth = Tr("After birth", "Ng'omaze okuzaala")
-    val afterBirthWeeks = Tr("Breastfeeding and recovery", "Okuyonsa n'okudda mu maanyi")
+    val afterBirthShort = Tr("After birth", "Ng'ozadde")
+    val tapWhenDone = Tr("Tap the diamond when you have been.", "Koona ku kabonero ng'omaze okugendayo.")
+    val tipKinds = mapOf(
+        TipKind.FOOD to Tr("Food", "Emmere"),
+        TipKind.WATER to Tr("Water", "Amazzi"),
+        TipKind.REST to Tr("Rest", "Okuwummula"),
+        TipKind.MEDICINE to Tr("Medicine", "Eddagala"),
+        TipKind.BODY to Tr("Your body", "Omubiri gwo"),
+        TipKind.PLAN to Tr("Plan ahead", "Okwetegeka"),
+        TipKind.CLINIC to Tr("Check-ups", "Okukeberebwa"),
+        TipKind.BABY to Tr("Your baby", "Omwana wo"),
+    )
 
     // Child
     val childTitle = Tr("Child's vaccines", "Okugema omwana")
@@ -116,11 +129,12 @@ object Strings {
         "Teekamu olunaku omwana lwe yazaalibwa olabe olunaku lwa buli kugema.",
     )
     val dosesGiven = Tr("%s of %s vaccines given", "Okugema %s ku %s kuwedde")
+    // Two lines beside the number, so nothing moves when the count reaches 10
+    val ofGiven = Tr("of %s\nvaccines given", "ku %s\nzimuweereddwa")
     val tickFromCard = Tr(
-        "Tick each vaccine that is already on your child's card.",
-        "Teeka akabonero ku buli kugema okuli ku kaadi y'omwana.",
+        "Tap the diamond for each vaccine that is already on your child's card.",
+        "Koona ku kabonero ka buli kugema okuli ku kaadi y'omwana.",
     )
-    val markAllGiven = Tr("Mark all as given", "Byonna bimuweereddwa")
     val lateHelp = Tr(
         "If your child has had these, tick them. If not, go to the health centre as soon as you can. They will say which ones can still be given.",
         "Omwana bw'aba yabigemebwa, biteekeko akabonero. Bw'aba tannabigemebwa, mutwale mu ddwaliro amangu ddala nga bw'osobola. Omusawo ajja kukugamba ebikyasoboka.",
@@ -151,14 +165,13 @@ object Strings {
     // Help
     val helpTitle = Tr("Help", "Obuyambi")
     val questions = Tr("Questions mothers ask", "Bamaama bye babuuza")
-    val phoneNumbers = Tr("Free phone numbers", "Essimu za bwereere")
     val aboutTitle = Tr("About this app", "Ebikwata ku app eno")
     val privacyPolicy = Tr("Privacy policy", "Enkola y'ebyama")
     val writeToUs = Tr("Write to us", "Tuwandiikire")
 
     // Danger signs
     val dangerSigns = Tr("Danger signs", "Obubonero bw'akabi")
-    val dangerTeaser = Tr("Know when to go to the health centre now", "Manya ddi lw'olina okugenda mu ddwaliro amangu")
+    val dangerTeaser = Tr("Know when to go now", "Manya ddi lw'olina okugenda amangu")
     val dangerAction = Tr(
         "If you see even one of these, go to the nearest health centre now.",
         "Bw'olaba n'akamu ku bubonero buno, genda mu ddwaliro erikuli okumpi kati.",
@@ -167,5 +180,5 @@ object Strings {
         "If nobody answers, do not wait. Start the journey.",
         "Bwe batakwata ssimu, tolinda. Tandika olugendo.",
     )
-    val callAmbulance = Tr("Call an ambulance: 912", "Kubira ambulensi: 912")
+    val callAmbulance = Tr("Call 912", "Kubira 912")
 }

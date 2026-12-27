@@ -55,9 +55,9 @@ Write any fix in the last column, then change the same line in
 | English | Luganda | Correction |
 | --- | --- | --- |
 | Danger signs | Obubonero bw'akabi | |
-| Know when to go to the health centre now | Manya ddi lw'olina okugenda mu ddwaliro amangu | |
+| Know when to go now | Manya ddi lw'olina okugenda amangu | |
 | If you see even one of these, go to the nearest health centre now. | Bw'olaba n'akamu ku bubonero buno, genda mu ddwaliro erikuli okumpi kati. | |
-| Call an ambulance: 912 | Kubira ambulensi: 912 | |
+| Call 912 | Kubira 912 | |
 | If nobody answers, do not wait. Start the journey. | Bwe batakwata ssimu, tolinda. Tandika olugendo. | |
 | If your baby has not come yet, see your health worker this week. | Omwana bw'aba tannajja, laba omusawo wo mu wiiki eno. | |
 | If your baby has not come yet, go to your health centre today. | Omwana bw'aba tannajja, genda mu ddwaliro leero. | |
@@ -156,6 +156,8 @@ Write any fix in the last column, then change the same line in
 | Who can see the dates I save? | Ani asobola okulaba ennaku ze nterese? | |
 | Only people who can open this phone. The app works without internet and sends nothing out. | Abo bokka abasobola okuggulawo essimu eno. App ekola awatali yintaneeti era tewali ky'esindika. | |
 | MamaAid gives information only. It does not replace a health worker. Nutrition and vaccine information is adapted from the World Health Organization (CC BY-NC-SA 3.0 IGO) and the Uganda Ministry of Health. Vaccine dates follow the National Immunisation Strategy 2024 to 2028. MamaAid is not connected to WHO or the Ministry, and they have not endorsed it. | MamaAid ewa mawulire gokka. Tedda mu kifo kya musawo. Ebikwata ku ndya n'okugema byaggyibwa ku World Health Organization (CC BY-NC-SA 3.0 IGO) ne Minisitule y'Ebyobulamu mu Uganda. Ennaku z'okugema zigoberera National Immunisation Strategy 2024 okutuuka 2028. MamaAid terina nkolagana na WHO wadde Minisitule, era tebagikakasizza. | |
+| Ambulance, free | Ambulensi, ya bwereere | |
+| Ministry of Health, free | Minisitule y'Ebyobulamu, ya bwereere | |
 
 ## 8. Buttons and labels
 
@@ -173,21 +175,23 @@ Write any fix in the last column, then change the same line in
 | Previous | Ekiyise | |
 | Next | Ekiddako | |
 | When is your baby due? | Omwana wo asuubirwa ddi? | |
-| Add a date to see your week, your clinic visits and your vaccine days. | Teekamu olunaku olabe wiiki gy'olimu, n'ennaku z'okugenda mu ddwaliro n'okugemesa. | |
+| Add a date to see your week and your clinic visits. | Teekamu olunaku olabe wiiki gy'olimu n'okugenda mu ddwaliro. | |
 | Add a date | Teekamu olunaku | |
 | Change date | Kyusa olunaku | |
 | weeks pregnant | wiiki z'olubuto | |
 | week pregnant | wiiki y'olubuto | |
-| About %s weeks to go | Osigazzaayo wiiki nga %s | |
-| About 1 week to go | Osigazzaayo wiiki nga emu | |
+| About %s weeks to go | Ebula wiiki nga %s | |
+| About 1 week to go | Ebula wiiki nga emu | |
 | Your baby could come any day | Omwana ayinza okujja essaawa yonna | |
-| Due %s | Osuubirwa okuzaala nga %s | |
+| Due %s | Okuzaala: %s | |
 | Your due date has passed | Olunaku lwe wasuubirwa okuzaala luyise | |
 | My baby is born | Omwana azaaliddwa | |
 | Born %s | Yazaalibwa nga %s | |
-| Next clinic visit | Okugenda mu ddwaliro okuddako | |
+| Clinic visit %s | Okugenda mu ddwaliro: %s | |
 | Next vaccines | Okugema okuddako | |
-| Visit %s, before %s | Omulundi %s, nga %s tannayita | |
+| Before %s | Nga %s tannayita | |
+| More for this stage | Ebirala eby'ekiseera kino | |
+| Open the list | Ggulawo olukalala | |
 | Good to know now | By'osaanye okumanya kati | |
 | %s of %s weeks | Wiiki %s ku %s | |
 | Your dates | Ennaku zo | |
@@ -215,18 +219,27 @@ Write any fix in the last column, then change the same line in
 | First trimester | Emyezi 3 egisooka | |
 | Second trimester | Emyezi 3 egiddako | |
 | Third trimester | Emyezi 3 egisembayo | |
-| Up to 12 weeks | Okutuuka ku wiiki 12 | |
-| Weeks 13 to 27 | Wiiki 13 okutuuka ku 27 | |
-| Week 28 to birth | Wiiki 28 okutuuka ku kuzaala | |
+| First | Egisooka | |
+| Second | Egiddako | |
+| Third | Egisembayo | |
 | After birth | Ng'omaze okuzaala | |
-| Breastfeeding and recovery | Okuyonsa n'okudda mu maanyi | |
+| After birth | Ng'ozadde | |
+| Tap the diamond when you have been. | Koona ku kabonero ng'omaze okugendayo. | |
+| Food | Emmere | |
+| Water | Amazzi | |
+| Rest | Okuwummula | |
+| Medicine | Eddagala | |
+| Your body | Omubiri gwo | |
+| Plan ahead | Okwetegeka | |
+| Check-ups | Okukeberebwa | |
+| Your baby | Omwana wo | |
 | Child's vaccines | Okugema omwana | |
 | Vaccines are free at government health centres. Take your child's card every time. | Okugema kwa bwereere mu malwaliro ga gavumenti. Genda ne kaadi y'omwana buli mulundi. | |
 | Add birth date | Teekamu olunaku lw'okuzaalibwa | |
 | Add your baby's birth date to see the day for each visit. | Teekamu olunaku omwana lwe yazaalibwa olabe olunaku lwa buli kugema. | |
 | %s of %s vaccines given | Okugema %s ku %s kuwedde | |
-| Tick each vaccine that is already on your child's card. | Teeka akabonero ku buli kugema okuli ku kaadi y'omwana. | |
-| Mark all as given | Byonna bimuweereddwa | |
+| of %s vaccines given | ku %s zimuweereddwa | |
+| Tap the diamond for each vaccine that is already on your child's card. | Koona ku kabonero ka buli kugema okuli ku kaadi y'omwana. | |
 | If your child has had these, tick them. If not, go to the health centre as soon as you can. They will say which ones can still be given. | Omwana bw'aba yabigemebwa, biteekeko akabonero. Bw'aba tannabigemebwa, mutwale mu ddwaliro amangu ddala nga bw'osobola. Omusawo ajja kukugamba ebikyasoboka. | |
 | Protects against | Eddagala lino litangira | |
 | What happens | Ekikolebwa | |
@@ -238,10 +251,17 @@ Write any fix in the last column, then change the same line in
 | Due now | Kati kye kiseera | |
 | Not ticked yet | Tebinnalambibwa | |
 | Questions mothers ask | Bamaama bye babuuza | |
-| Free phone numbers | Essimu za bwereere | |
 | About this app | Ebikwata ku app eno | |
 | Privacy policy | Enkola y'ebyama | |
 | Write to us | Tuwandiikire | |
+| day old | olunaku | |
+| days old | ennaku | |
+| week old | wiiki | |
+| weeks old | wiiki | |
+| month old | omwezi | |
+| months old | emyezi | |
+| year old | omwaka | |
+| years old | emyaka | |
 | At birth | Ng'azaalibwa | |
 | 6 weeks | Wiiki 6 | |
 | 10 weeks | Wiiki 10 | |

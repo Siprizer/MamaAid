@@ -58,7 +58,7 @@ class AppFlowTest {
         compose.onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithContentDescription("Next: Month").performScrollTo().performClick()
         compose.onNodeWithContentDescription("18 January 2027").performScrollTo().performClick()
-        scrollAndTap("Save: 18 January 2027")
+        scrollAndTap("Save 18 January")
         assertEquals(LocalDate.of(2027, 1, 18), profile.dueDate)
         compose.onNodeWithText("weeks pregnant").assertIsDisplayed()
         compose.onNodeWithText("My baby is born").assertIsDisplayed()
@@ -70,7 +70,7 @@ class AppFlowTest {
         tap("Add a date")
         tap("First day of my last period")
         compose.onNodeWithContentDescription("1 December 2026").performScrollTo().performClick()
-        scrollAndTap("Save: 1 December 2026")
+        scrollAndTap("Save 1 December")
         assertEquals(LocalDate.of(2027, 9, 7), profile.dueDate)
     }
 
@@ -88,12 +88,13 @@ class AppFlowTest {
         profile.saveBirth(today)
         open()
         tap("Child")
-        compose.onNodeWithText("0 of 24 vaccines given").assertIsDisplayed()
+        compose.onNodeWithContentDescription("0 of 24 vaccines given").assertIsDisplayed()
         compose.onNodeWithContentDescription("Tuberculosis vaccine, BCG").performScrollTo()
             .assertIsOff().performClick().assertIsOn()
-        compose.onNodeWithText("1 of 24 vaccines given").assertExists()
-        scrollAndTap("Mark all as given")
-        compose.onNodeWithText("3 of 24 vaccines given").assertExists()
+        compose.onNodeWithContentDescription("1 of 24 vaccines given").assertExists()
+        // The large diamond stands for everything given on that day.
+        compose.onNodeWithContentDescription("At birth").performScrollTo().assertIsOff().performClick().assertIsOn()
+        compose.onNodeWithContentDescription("3 of 24 vaccines given").assertExists()
         compose.onNodeWithText("All given. 27 December 2026").assertExists()
     }
 
@@ -105,7 +106,7 @@ class AppFlowTest {
         tap("Child")
         tap("Add birth date")
         compose.onNodeWithContentDescription("1 December 2026").performScrollTo().performClick()
-        scrollAndTap("Save: 1 December 2026")
+        scrollAndTap("Save 1 December")
         compose.onNodeWithText("Tuberculosis vaccine").assertExists()
         tap("Mother")
         compose.onNodeWithText("Give your baby only breast milk for the first 6 months.").assertExists()
@@ -119,9 +120,9 @@ class AppFlowTest {
         scrollAndTap("6 months")
         scrollAndTap("Not offered where I live")
         compose.onNodeWithText("6 months").assertDoesNotExist()
-        compose.onNodeWithText("0 of 20 vaccines given").assertExists()
+        compose.onNodeWithContentDescription("0 of 20 vaccines given").assertExists()
         scrollAndTap("Show the malaria vaccine")
-        compose.onNodeWithText("0 of 24 vaccines given").assertExists()
+        compose.onNodeWithContentDescription("0 of 24 vaccines given").assertExists()
     }
 
     @Test
@@ -131,6 +132,27 @@ class AppFlowTest {
         tap("Mother")
         compose.onNode(isToggleable() and hasText("Visit 3")).performScrollTo().assertIsOff().performClick().assertIsOn()
         assertEquals(setOf("3"), profile.doneVisits)
+    }
+
+    @Test
+    fun `ticking a visit on the home page brings up the next one`() {
+        profile.savePregnancy(today.plusDays(112))
+        open()
+        compose.onNodeWithText("Clinic visit 3").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(2000)
+        assertEquals(setOf("3"), profile.doneVisits)
+        compose.onNodeWithText("Clinic visit 3").assertDoesNotExist()
+        compose.onNodeWithText("Clinic visit 4").assertExists()
+    }
+
+    @Test
+    fun `stage tabs show the advice for that stage`() {
+        open()
+        tap("Mother")
+        compose.onNodeWithText("First trimester").assertIsDisplayed()
+        tap("Third")
+        compose.onNodeWithText("Third trimester").assertIsDisplayed()
+        compose.onNodeWithText("First trimester").assertDoesNotExist()
     }
 
     @Test
@@ -147,17 +169,41 @@ class AppFlowTest {
         open()
         compose.onNodeWithText("Danger signs").performScrollTo().performClick()
         compose.onNodeWithText("Bleeding from the vagina").assertIsDisplayed()
-        tap("Call an ambulance: 912")
+        tap("Call 912")
         val intent = shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).nextStartedActivity
         assertEquals(Intent.ACTION_DIAL, intent.action)
         assertEquals("tel:912", intent.data.toString())
     }
 
     @Test
+    fun `an answer that opens at the bottom of the screen moves into view`() {
+        open()
+        tap("Help")
+        tap("Are vaccines safe for my baby?")
+        val answer = compose.onNodeWithText("Yes. Some babies", substring = true).fetchSemanticsNode()
+        // Not cut off by the tab bar
+        assertEquals(answer.size.height.toFloat(), answer.boundsInRoot.height, 1f)
+    }
+
+    @Test
+    fun `danger signs can be closed while they are still opening`() {
+        open()
+        compose.mainClock.autoAdvance = false
+        repeat(3) {
+            compose.onNodeWithText("Danger signs").performClick()
+            compose.mainClock.advanceTimeBy(100)
+            compose.onNodeWithText("Back").performClick()
+            compose.mainClock.advanceTimeBy(1000)
+        }
+        compose.onNodeWithText("When is your baby due?").assertIsDisplayed()
+        compose.onNodeWithText("Bleeding from the vagina").assertDoesNotExist()
+    }
+
+    @Test
     fun `removing dates asks first`() {
         profile.savePregnancy(today.plusDays(112))
         open()
-        tap("Change date")
+        tap("Due 18 April")
         scrollAndTap("Remove my dates and ticks")
         tap("Cancel")
         assertEquals(today.plusDays(112), profile.dueDate)

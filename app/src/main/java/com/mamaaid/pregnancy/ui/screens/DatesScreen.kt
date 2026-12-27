@@ -4,45 +4,45 @@
  */
 package com.mamaaid.pregnancy.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mamaaid.pregnancy.content.Strings
 import com.mamaaid.pregnancy.data.ProfileStore
 import com.mamaaid.pregnancy.data.Tr
 import com.mamaaid.pregnancy.domain.Pregnancy
+import com.mamaaid.pregnancy.ui.cloth.Diamond
 import com.mamaaid.pregnancy.ui.components.CalendarPicker
+import com.mamaaid.pregnancy.ui.components.Edge
+import com.mamaaid.pregnancy.ui.components.FieldPage
 import com.mamaaid.pregnancy.ui.components.LocalToday
-import com.mamaaid.pregnancy.ui.components.Page
-import com.mamaaid.pregnancy.ui.components.PageHeader
-import com.mamaaid.pregnancy.ui.components.ScreenPadding
+import com.mamaaid.pregnancy.ui.components.PointedButton
+import com.mamaaid.pregnancy.ui.components.RailRow
+import com.mamaaid.pregnancy.ui.components.RailWidth
+import com.mamaaid.pregnancy.ui.components.Section
+import com.mamaaid.pregnancy.ui.components.TextLink
+import com.mamaaid.pregnancy.ui.components.TopRow
+import com.mamaaid.pregnancy.ui.components.Unfold
+import com.mamaaid.pregnancy.ui.components.shortText
 import com.mamaaid.pregnancy.ui.components.text
 import com.mamaaid.pregnancy.ui.components.with
+import com.mamaaid.pregnancy.ui.theme.LocalFields
 import java.time.LocalDate
 
 /** The three dates a mother might know. */
@@ -62,19 +62,29 @@ enum class DateKind(val title: Tr, val hint: Tr) {
 @Composable
 fun DatesScreen(profile: ProfileStore, initial: DateKind?, onDone: () -> Unit) {
     val today = LocalToday.current
+    val fields = LocalFields.current
     var kind by rememberSaveable { mutableStateOf(initial) }
     var pickedDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
 
-    Page {
-        PageHeader(Strings.datesTitle.text, onBack = onDone)
-        Text(
-            Strings.datesBody.text,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(horizontal = ScreenPadding).padding(bottom = 12.dp),
-        )
-
-        Column(Modifier.selectableGroup()) {
+    FieldPage(
+        field = fields.home,
+        bottomSpace = 0.dp,
+        header = {
+            Column {
+                TopRow(Strings.datesTitle.text, onBack = onDone)
+                Column(Modifier.padding(horizontal = Edge).padding(bottom = 22.dp)) {
+                    Text(
+                        Strings.datesTitle.text,
+                        style = MaterialTheme.typography.displaySmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(Strings.datesBody.text, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+    ) {
+        Section(Modifier.selectableGroup()) {
             DateKind.entries.forEach { option ->
                 val saved = when (option) {
                     DateKind.DUE -> profile.dueDate
@@ -85,6 +95,7 @@ fun DatesScreen(profile: ProfileStore, initial: DateKind?, onDone: () -> Unit) {
                     title = option.title.text,
                     hint = saved?.let { Strings.savedAs.with(it.text) } ?: option.hint.text,
                     selected = kind == option,
+                    strip = option.ordinal,
                     onClick = {
                         if (kind != option) {
                             kind = option
@@ -92,38 +103,34 @@ fun DatesScreen(profile: ProfileStore, initial: DateKind?, onDone: () -> Unit) {
                         }
                     },
                 )
-                AnimatedVisibility(kind == option) {
+                Unfold(kind == option) {
                     val range = option.range(today)
                     val date = pickedDay?.let(LocalDate::ofEpochDay) ?: saved?.takeIf { it in range }
-                    Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 16.dp)) {
+                    Column(Modifier.padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 24.dp)) {
                         CalendarPicker(date, range, onSelect = { pickedDay = it.toEpochDay() })
-                        Button(
+                        PointedButton(
+                            label = if (date == null) Strings.save.text else "${Strings.save.text} ${date.shortText}",
                             onClick = {
                                 date?.let { profile.save(option, it) }
                                 onDone()
                             },
                             enabled = date != null,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp)
-                                .padding(top = 12.dp)
-                                .heightIn(min = 52.dp),
-                        ) {
-                            Text(if (date == null) Strings.save.text else "${Strings.save.text}: ${date.text}")
-                        }
+                            container = MaterialTheme.colorScheme.onBackground,
+                            content = MaterialTheme.colorScheme.background,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 14.dp),
+                        )
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
-
         if (profile.dueDate != null || profile.birthDate != null) {
-            Spacer(Modifier.height(16.dp))
-            TextButton(
-                onClick = { confirmRemove = true },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.padding(horizontal = 8.dp),
-            ) { Text(Strings.removeDates.text) }
+            Section(Modifier.padding(horizontal = Edge).padding(top = 20.dp)) {
+                TextLink(
+                    Strings.removeDates.text,
+                    onClick = { confirmRemove = true },
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 
@@ -138,16 +145,19 @@ fun DatesScreen(profile: ProfileStore, initial: DateKind?, onDone: () -> Unit) {
             title = { Text(question, style = MaterialTheme.typography.titleLarge) },
             text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
-                TextButton(
+                TextLink(
+                    remove,
                     onClick = {
                         confirmRemove = false
                         profile.clearAll()
                         onDone()
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text(remove) }
+                    color = MaterialTheme.colorScheme.error,
+                )
             },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(cancel) } },
+            dismissButton = {
+                TextLink(cancel, onClick = { confirmRemove = false }, modifier = Modifier.padding(end = 24.dp))
+            },
         )
     }
 }
@@ -159,18 +169,13 @@ private fun ProfileStore.save(kind: DateKind, date: LocalDate) = when (kind) {
 }
 
 @Composable
-private fun DateOption(title: String, hint: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 72.dp)
-            .padding(horizontal = ScreenPadding, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun DateOption(title: String, hint: String, selected: Boolean, strip: Int, onClick: () -> Unit) {
+    RailRow(
+        strip = strip,
+        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        rail = { Diamond(selected, strip = strip, size = RailWidth, row = strip) },
     ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.heightIn(min = RailWidth).padding(horizontal = 16.dp, vertical = 9.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(
                 hint,

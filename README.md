@@ -18,8 +18,18 @@ Android 7 up.
   ambulance number.
 - **Answers common questions** about food, clinic visits and vaccines.
 
-The band of diamonds is a wrap, like the one carrying the baby in the photo. One diamond is woven for
-each week of pregnancy, or for each vaccine given.
+## The look
+
+<img src="docs/screenshots/motion.gif" width="300" alt="A due date is saved and the cloth is woven. A clinic visit is ticked, then the red band opens into the danger signs.">
+
+The design comes from the photo of a mother and her baby. Its colours are the colours of her clothes,
+and the band of diamonds copies the pattern of her wrap, stitch by stitch. One diamond is woven for
+each week of pregnancy, or for each vaccine given. The same diamond marks what is done, the chosen day
+in the calendar and the current tab.
+
+Movement shows what changed, and nothing else moves. Pages slide past each other like strips of cloth,
+the red band opens into the danger signs, and a tick is woven in. Another tap can interrupt any of it.
+If animations are switched off in the phone's settings, everything appears at once.
 
 ## Privacy
 
@@ -47,10 +57,11 @@ Open the project in Android Studio, or run:
 ```
 ./gradlew assembleDebug        # test build, installs beside the Play Store version
 ./gradlew testDebugUnitTest    # tests, and a picture of every screen in app/build/screens
+                               # and every frame of the animations in app/build/film
 ```
 
 GitHub also builds every push. The test APK and all the screenshots are on the run page under
-**Actions**, and the release build is tried on emulated phones running Android 7 and Android 15.
+**Actions**, with short films of the animations, and the release build is tried on emulated phones running Android 7 and Android 15.
 
 ### Finding your way around
 
@@ -59,7 +70,11 @@ GitHub also builds every push. The test APK and all the screenshots are on the r
 | `content` | Every word in the app, in both languages |
 | `domain` | Weeks, due dates and the vaccine schedule |
 | `data` | Language and saved dates |
-| `ui` | Theme, shared components and screens |
+| `ui/cloth` | The woven pattern, and the diamond that is ticked |
+| `ui/components`, `ui/screens`, `ui/theme` | Everything else on the screen |
+
+The photo that the picture of the mother was cut from is in `art`. It is only 436 by 640 pixels, so a
+larger original would look sharper on newer phones.
 
 To add a language, add it to `Language` and `Tr` in `data/Language.kt`. The compiler then points to
 every line that still needs translating.

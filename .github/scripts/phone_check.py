@@ -62,6 +62,11 @@ def picture(name):
     open(f"phone-api{API}-{name}.png", "wb").write(data)
 
 
+def save_label(day):
+    """The button names the day without its year: 15 February 2027 is saved with "Save 15 February"."""
+    return "Save " + " ".join(day.split()[:2])
+
+
 def note(level, title, text):
     print(f"::{level} title={title}::" + text.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
 
@@ -78,11 +83,12 @@ try:
     days = [n.get("content-desc") for n in nodes() if re.match(r"^15 \w+ \d{4}$", n.get("content-desc") or "")]
     assert days, "no calendar days on the screen"
     tap(days[0])
-    tap(f"Save: {days[0]}")
+    picture("2-date")
+    tap(save_label(days[0]))
     see("weeks pregnant")
     tap("Luganda")
     see("wiiki z'olubuto")
-    picture("2-luganda")
+    picture("3-luganda")
 
     adb("shell", "am", "force-stop", APP)
     start()
@@ -94,15 +100,46 @@ try:
     tap("Add birth date")
     today = [n.get("content-desc") for n in nodes() if re.match(r"^1 \w+ \d{4}$", n.get("content-desc") or "")]
     tap(today[0])
-    tap(f"Save: {today[0]}")
+    tap(save_label(today[0]))
     tap("Tuberculosis vaccine, BCG")
     adb("shell", "input", "swipe", "500", "700", "500", "1400", "300")
     see("1 of 24 vaccines given")
-    picture("3-child")
+    picture("4-child")
     tap("Help")
+    see("912")
     tap("Danger signs")
     see("Bleeding from the vagina")
-    picture("4-danger")
+    see("Call 912")
+    picture("5-danger")
+
+    # Everything above ran with animations switched off, as some phones have them. Now switch them
+    # on, and tap faster than they can finish.
+    for scale in ("animator_duration_scale", "transition_animation_scale", "window_animation_scale"):
+        adb("shell", "settings", "put", "global", scale, "1")
+    adb("shell", "am", "force-stop", APP)
+    start()
+    places = {}
+    for label in ("Danger signs", "Home", "Mother", "Child", "Help"):
+        left, top, right, bottom = map(int, re.findall(r"\d+", find(label, scroll=False).get("bounds")))
+        places[label] = (str((left + right) // 2), str((top + bottom) // 2))
+    for pause in (0, 0, 0, 0.05, 0.1, 0.15, 0.2, 0.3):
+        for label in ("Mother", "Child", "Home", "Help", "Home", "Mother", "Home"):
+            adb("shell", "input", "tap", *places[label])
+            time.sleep(pause)
+        time.sleep(1.5)
+        # The page once stopped halfway across the screen here.
+        left = int(re.findall(r"\d+", find("MamaAid", scroll=False).get("bounds"))[0])
+        assert left < 80, f"the home page stopped at {left}"
+    for _ in range(3):
+        adb("shell", "input", "tap", *places["Danger signs"])
+        # The page is still opening. Any sooner, and Android has not been told that Back should close it.
+        time.sleep(0.15)
+        adb("shell", "input", "keyevent", "BACK")
+        time.sleep(1)
+    picture("6-after-fast-taps")
+    see("Danger signs")
+    see("Child")
+    steps.append("fast taps with animations on")
 
     crash = [line for line in adb("logcat", "-d").splitlines() if "FATAL EXCEPTION" in line]
     assert not crash, "\n".join(crash)

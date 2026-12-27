@@ -9,112 +9,123 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.mamaaid.pregnancy.R
 import com.mamaaid.pregnancy.content.HelpContent
 import com.mamaaid.pregnancy.content.Strings
 import com.mamaaid.pregnancy.data.Language
 import com.mamaaid.pregnancy.data.Tr
+import com.mamaaid.pregnancy.ui.components.Edge
+import com.mamaaid.pregnancy.ui.components.FieldPage
+import com.mamaaid.pregnancy.ui.components.Heading
 import com.mamaaid.pregnancy.ui.components.LocalLanguage
-import com.mamaaid.pregnancy.ui.components.Page
-import com.mamaaid.pregnancy.ui.components.PageHeader
-import com.mamaaid.pregnancy.ui.components.ScreenPadding
-import com.mamaaid.pregnancy.ui.components.SectionTitle
+import com.mamaaid.pregnancy.ui.components.PointedButton
+import com.mamaaid.pregnancy.ui.components.Section
+import com.mamaaid.pregnancy.ui.components.TopRow
 import com.mamaaid.pregnancy.ui.components.text
+import com.mamaaid.pregnancy.ui.theme.LocalFields
+import com.mamaaid.pregnancy.ui.theme.Thread
 
 /** The page that matters most, so it has no tabs and the call button never scrolls away. */
 @Composable
 fun DangerSignsScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    Column(Modifier.fillMaxSize()) {
-        Page(Modifier.weight(1f)) {
-            PageHeader(Strings.dangerSigns.text, onBack)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.error)
-                    .padding(horizontal = ScreenPadding, vertical = 18.dp),
-            ) {
-                Text(
-                    Strings.dangerAction.text,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onError,
-                )
-            }
-            HelpContent.dangerGroups.forEach { group ->
-                SectionTitle(group.title.text)
-                group.signs.forEach { DangerRow(it) }
-            }
-        }
-
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = ScreenPadding, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Button(
-                    onClick = { context.dial(HelpContent.AMBULANCE.number) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    Icon(painterResource(R.drawable.ic_call), null, Modifier.size(22.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(Strings.callAmbulance.text, style = MaterialTheme.typography.titleMedium)
+    val fields = LocalFields.current
+    Box(Modifier.fillMaxSize()) {
+        FieldPage(
+            field = fields.danger,
+            onField = fields.onDanger,
+            bottomSpace = 82.dp,
+            header = {
+                Column {
+                    TopRow(Strings.dangerSigns.text, onBack)
+                    Column(Modifier.padding(horizontal = Edge).padding(bottom = 24.dp)) {
+                        Text(
+                            Strings.dangerSigns.text,
+                            style = MaterialTheme.typography.displaySmall,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(Strings.dangerAction.text, style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
-                Text(
-                    Strings.dangerCallNote.text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+            },
+        ) {
+            Section {
+                HelpContent.dangerGroups.forEach { group ->
+                    Heading(group.title.text)
+                    group.signs.forEach { DangerRow(it) }
+                }
             }
         }
+        CallBar(Modifier.align(Alignment.BottomCenter))
     }
 }
 
 @Composable
 private fun DangerRow(sign: Tr) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 9.dp)) {
-        Icon(
-            painterResource(R.drawable.ic_warning),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(24.dp),
+    Column(Modifier.fillMaxWidth().padding(horizontal = Edge)) {
+        Text(
+            sign.text,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(top = 10.dp),
         )
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(sign.text, style = MaterialTheme.typography.bodyLarge)
-            // A mistake here could cost a life, so other languages keep the English beside them.
-            if (LocalLanguage.current != Language.ENGLISH) {
+        // A mistake here could cost a life, so other languages keep the English beside them.
+        if (LocalLanguage.current != Language.ENGLISH) {
+            Text(
+                sign.en,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        HorizontalDivider(Modifier.padding(top = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun CallBar(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val fields = LocalFields.current
+    Column(
+        modifier.fillMaxWidth().background(Thread.ground),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Section {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = Edge, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    sign.en,
+                    Strings.dangerCallNote.text,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color.White,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(14.dp))
+                PointedButton(
+                    Strings.callAmbulance.text,
+                    onClick = { context.dial(HelpContent.AMBULANCE.number) },
+                    container = fields.danger,
+                    content = fields.onDanger,
                 )
             }
         }
+        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
     }
 }

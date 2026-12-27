@@ -4,32 +4,45 @@
  */
 package com.mamaaid.pregnancy.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.BiasAlignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mamaaid.pregnancy.R
@@ -43,17 +56,26 @@ import com.mamaaid.pregnancy.domain.Stage
 import com.mamaaid.pregnancy.domain.Trimester
 import com.mamaaid.pregnancy.domain.Vaccines
 import com.mamaaid.pregnancy.domain.VisitStatus
-import com.mamaaid.pregnancy.ui.components.ClothProgress
-import com.mamaaid.pregnancy.ui.components.DangerSignsLink
-import com.mamaaid.pregnancy.ui.components.LinkCard
+import com.mamaaid.pregnancy.ui.cloth.ClothBand
+import com.mamaaid.pregnancy.ui.cloth.Diamond
+import com.mamaaid.pregnancy.ui.components.BigNumber
+import com.mamaaid.pregnancy.ui.components.CapFontScale
+import com.mamaaid.pregnancy.ui.components.DangerBand
+import com.mamaaid.pregnancy.ui.components.Edge
+import com.mamaaid.pregnancy.ui.components.FieldPage
+import com.mamaaid.pregnancy.ui.components.Heading
 import com.mamaaid.pregnancy.ui.components.LocalToday
-import com.mamaaid.pregnancy.ui.components.Page
-import com.mamaaid.pregnancy.ui.components.PageHeader
-import com.mamaaid.pregnancy.ui.components.ScreenPadding
-import com.mamaaid.pregnancy.ui.components.SectionTitle
-import com.mamaaid.pregnancy.ui.components.TipRow
+import com.mamaaid.pregnancy.ui.components.PointedButton
+import com.mamaaid.pregnancy.ui.components.RailRow
+import com.mamaaid.pregnancy.ui.components.RailWidth
+import com.mamaaid.pregnancy.ui.components.Section
+import com.mamaaid.pregnancy.ui.components.TextLink
+import com.mamaaid.pregnancy.ui.components.TopRow
+import com.mamaaid.pregnancy.ui.components.shortText
 import com.mamaaid.pregnancy.ui.components.text
 import com.mamaaid.pregnancy.ui.components.with
+import com.mamaaid.pregnancy.ui.theme.LocalFields
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(
@@ -64,43 +86,66 @@ fun HomeScreen(
     onOpenChild: () -> Unit,
     onOpenDangerSigns: () -> Unit,
 ) {
-    val today = LocalToday.current
-    val stage = Pregnancy.stage(profile.dueDate, profile.birthDate, today)
+    val fields = LocalFields.current
+    val stage = Pregnancy.stage(profile.dueDate, profile.birthDate, LocalToday.current)
+    val scroll = rememberScrollState()
 
-    Page {
-        PageHeader(Strings.appName.text)
-        Hero(stage, onEditDates, onBabyBorn)
+    FieldPage(
+        field = if (stage is Stage.Born) fields.child else fields.home,
+        scroll = scroll,
+        header = { Hero(stage, scroll, onEditDates, onBabyBorn) },
+    ) {
         HomeCloth(stage, profile)
-        Spacer(Modifier.height(20.dp))
-
-        DangerSignsLink(onOpenDangerSigns)
-
-        if (stage is Stage.Pregnant) NextClinicVisit(stage, profile, onOpenMother)
+        DangerBand("home", onOpenDangerSigns)
+        if (stage is Stage.Pregnant) Section(Modifier.clipToBounds()) { NextClinicVisit(stage, profile) }
         NextVaccines(profile, onOpenChild)
-
-        SectionTitle(Strings.goodToKnow.text)
-        tipsFor(stage).forEach { TipRow(it.kind, it.text) }
+        Section {
+            Heading(Strings.goodToKnow.text)
+            Text(
+                tipFor(stage).text.text,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = Edge),
+            )
+            TextLink(Strings.moreForStage.text, onOpenMother, Modifier.padding(horizontal = Edge))
+        }
     }
 }
 
-/** Keeps the baby in view when the photo is cropped narrow. */
-private val PHOTO_FOCUS = BiasAlignment(horizontalBias = 0.35f, verticalBias = 0f)
+/** Width of the picture of mother and baby, for a height of 1. */
+private const val MOTHER_SHAPE = 604f / 981f
 
+/** The mother and baby stand behind the cloth, and sink a little behind it as the page scrolls. */
 @Composable
-private fun Hero(stage: Stage, onEditDates: () -> Unit, onBabyBorn: () -> Unit) {
-    // Large text and small phones need the room more than the photo does.
-    val tight = LocalDensity.current.fontScale > 1.3f || LocalConfiguration.current.screenWidthDp < 340
-    // The photo is as tall as the text beside it, so it always meets the cloth below.
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 236.dp)
-            .height(IntrinsicSize.Min),
-    ) {
+private fun BoxScope.Hero(
+    stage: Stage,
+    scroll: ScrollState,
+    onEditDates: () -> Unit,
+    onBabyBorn: () -> Unit,
+) {
+    val screen = LocalConfiguration.current.screenWidthDp
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    val narrow = screen < 350
+    Box(Modifier.matchParentSize().clipToBounds()) {
+        Image(
+            painter = painterResource(R.drawable.mother),
+            contentDescription = null,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .height(if (largeText) 236.dp else if (narrow) 286.dp else 308.dp)
+                // Without this, sharper screens would draw her smaller and leave a gap under her.
+                .aspectRatio(MOTHER_SHAPE, matchHeightConstraintsFirst = true)
+                // Her shoulder goes past the edge on a phone. On a tablet there is room for all of her.
+                .offset(x = if (screen < 600) 24.dp else (-8).dp, y = if (narrow) 28.dp else 16.dp)
+                .graphicsLayer { translationY = scroll.value * 0.28f },
+        )
+    }
+    Column(Modifier.fillMaxWidth().heightIn(min = 340.dp)) {
+        TopRow(Strings.appName.text)
         Column(
             Modifier
-                .weight(1f)
-                .padding(start = ScreenPadding, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                // With large text she stands below the words, so nothing is covered.
+                .padding(start = Edge, end = Edge, bottom = if (largeText) 72.dp else 20.dp)
+                .widthIn(max = if (largeText) 420.dp else if (narrow) 178.dp else 192.dp),
         ) {
             when (stage) {
                 Stage.Unknown -> AskForDate(onEditDates)
@@ -109,102 +154,106 @@ private fun Hero(stage: Stage, onEditDates: () -> Unit, onBabyBorn: () -> Unit) 
                 is Stage.Born -> BornSummary(stage, onEditDates)
             }
         }
-        Box(
-            Modifier
-                .width(if (tight) 112.dp else 156.dp)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(topStart = 28.dp)),
-        ) {
-            Image(
-                painter = painterResource(R.drawable.background),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alignment = PHOTO_FOCUS,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
     }
+}
+
+/** Body text in the hero stays clear of her elbow, which reaches further left than her head. */
+@Composable
+private fun HeroText(text: String) {
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    val narrow = LocalConfiguration.current.screenWidthDp < 350
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.widthIn(max = if (largeText) 236.dp else if (narrow) 146.dp else 168.dp),
+    )
+}
+
+/** Wraps before it can reach her arm. */
+@Composable
+private fun HeroButton(label: String, onClick: () -> Unit) {
+    val fields = LocalFields.current
+    val roomy = LocalDensity.current.fontScale > 1.3f
+    val narrow = LocalConfiguration.current.screenWidthDp < 350
+    PointedButton(
+        label,
+        onClick,
+        container = fields.onField,
+        content = fields.home,
+        modifier = Modifier.widthIn(max = if (roomy) 236.dp else if (narrow) 142.dp else 166.dp),
+    )
 }
 
 @Composable
 private fun AskForDate(onEditDates: () -> Unit) {
-    Text(Strings.whenDue.text, style = MaterialTheme.typography.headlineMedium)
-    Spacer(Modifier.height(8.dp))
-    Text(Strings.whenDueBody.text, style = MaterialTheme.typography.bodyMedium)
-    Spacer(Modifier.height(16.dp))
-    Button(onClick = onEditDates) { Text(Strings.addDate.text) }
+    Spacer(Modifier.height(10.dp))
+    Text(Strings.whenDue.text, style = MaterialTheme.typography.headlineLarge)
+    Spacer(Modifier.height(12.dp))
+    HeroText(Strings.whenDueBody.text)
+    Spacer(Modifier.height(18.dp))
+    HeroButton(Strings.addDate.text, onEditDates)
 }
 
 /** A big number with what it counts, read out as one phrase. */
 @Composable
 private fun BigCount(count: Int, label: String) {
     Column(Modifier.semantics(mergeDescendants = true) { }) {
-        Text("$count", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
-        Text(label, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(18.dp))
+        CapFontScale(1.15f) { BigNumber("$count", MaterialTheme.typography.displayLarge) }
+        Spacer(Modifier.height(14.dp))
+        Text(label, style = MaterialTheme.typography.headlineMedium)
     }
 }
 
 @Composable
 private fun PregnantSummary(stage: Stage.Pregnant, onEditDates: () -> Unit, onBabyBorn: () -> Unit) {
-    val label = if (stage.weeks == 1) Strings.weekPregnant else Strings.weeksPregnant
-    BigCount(stage.weeks, label.text)
-    Spacer(Modifier.height(6.dp))
-    Text(
-        text = when {
+    BigCount(stage.weeks, (if (stage.weeks == 1) Strings.weekPregnant else Strings.weeksPregnant).text)
+    Spacer(Modifier.height(10.dp))
+    HeroText(
+        when {
             stage.weeks >= 39 -> Strings.anyDay.text
             stage.weeksToGo == 1 -> Strings.oneWeekToGo.text
             else -> Strings.weeksToGo.with(stage.weeksToGo)
         },
-        style = MaterialTheme.typography.bodyLarge,
     )
-    Text(
-        Strings.dueOn.with(stage.dueDate.text),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    // The date is what she would want to change, so the date is what she taps.
+    TextLink(Strings.dueOn.with(stage.dueDate.shortText), onEditDates)
     if (stage.weeks >= 36) {
-        TextAction(Strings.babyIsBorn.text, onBabyBorn)
-    } else {
-        TextAction(Strings.changeDate.text, onEditDates)
+        HeroButton(Strings.babyIsBorn.text, onBabyBorn)
     }
 }
 
 @Composable
 private fun PastDueSummary(stage: Stage.PastDue, onEditDates: () -> Unit, onBabyBorn: () -> Unit) {
-    Text(Strings.dueDatePassed.text, style = MaterialTheme.typography.headlineSmall)
-    Spacer(Modifier.height(8.dp))
-    Text(
-        text = (if (stage.urgent) Strings.pastDueUrgent else Strings.pastDueSoon).text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (stage.urgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-    )
-    Spacer(Modifier.height(12.dp))
-    Button(onClick = onBabyBorn) { Text(Strings.babyIsBorn.text) }
-    TextAction(Strings.changeDate.text, onEditDates)
+    Text(Strings.dueDatePassed.text, style = MaterialTheme.typography.headlineMedium)
+    Spacer(Modifier.height(10.dp))
+    HeroText((if (stage.urgent) Strings.pastDueUrgent else Strings.pastDueSoon).text)
+    Spacer(Modifier.height(14.dp))
+    HeroButton(Strings.babyIsBorn.text, onBabyBorn)
+    TextLink(Strings.changeDate.text, onEditDates)
 }
 
 @Composable
 private fun BornSummary(stage: Stage.Born, onEditDates: () -> Unit) {
     BigCount(stage.age.count, Strings.age(stage.age).text)
-    Spacer(Modifier.height(6.dp))
-    Text(
-        Strings.bornOn.with(stage.birthDate.text),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    TextAction(Strings.changeDate.text, onEditDates)
+    Spacer(Modifier.height(4.dp))
+    TextLink(Strings.bornOn.with(stage.birthDate.shortText), onEditDates)
 }
 
-/** A text button whose words line up with the text above it. */
-@Composable
-private fun TextAction(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, contentPadding = PaddingValues(end = 12.dp)) { Text(label) }
-}
-
+/** One diamond for each week. Every strip is four weeks. */
 @Composable
 private fun HomeCloth(stage: Stage, profile: ProfileStore) {
     if (stage is Stage.Born) {
-        VaccineCloth(profile)
+        val doses = Vaccines.schedule(profile.malariaOffered).values.flatten()
+        val given = doses.indices.filter { doses[it].id in profile.givenDoses }.toSet()
+        val rows = if (doses.size % 3 == 0) 3 else 2
+        ClothBand(
+            woven = given,
+            strips = doses.size / rows,
+            rows = rows,
+            next = doses.indices.firstOrNull { it !in given },
+            description = Strings.dosesGiven.with(given.size, doses.size),
+        )
         return
     }
     val weeks = when (stage) {
@@ -212,25 +261,53 @@ private fun HomeCloth(stage: Stage, profile: ProfileStore) {
         is Stage.PastDue -> Pregnancy.TERM_WEEKS
         else -> 0
     }
-    ClothProgress(
-        done = weeks,
-        total = Pregnancy.TERM_WEEKS,
-        columns = 10,
+    ClothBand(
+        woven = (0 until weeks).toSet(),
+        strips = 10,
+        rows = 4,
+        next = weeks,
         description = Strings.weeksProgress.with(weeks, Pregnancy.TERM_WEEKS),
     )
 }
 
+/** Tick the visit here. Its diamond is woven, and then the next visit takes its place. */
 @Composable
-private fun NextClinicVisit(stage: Stage.Pregnant, profile: ProfileStore, onOpenMother: () -> Unit) {
-    val visit = Pregnancy.nextClinicVisit(stage.weeks, profile.doneVisits) ?: return
-    val week = Pregnancy.CLINIC_VISIT_WEEKS[visit - 1]
-    Spacer(Modifier.height(12.dp))
-    LinkCard(
-        icon = R.drawable.ic_clinic,
-        title = Strings.nextClinicVisit.text,
-        body = Strings.visitNumberBefore.with(visit, Pregnancy.dateOfWeek(stage.dueDate, week).text),
-        onClick = onOpenMother,
-    )
+private fun NextClinicVisit(stage: Stage.Pregnant, profile: ProfileStore) {
+    val next = Pregnancy.nextClinicVisit(stage.weeks, profile.doneVisits)
+    var shown by remember { mutableStateOf(next) }
+    LaunchedEffect(next) {
+        if (next != shown) {
+            delay(1100)
+            shown = next
+        }
+    }
+    val haptics = LocalHapticFeedback.current
+
+    AnimatedContent(
+        targetState = shown,
+        transitionSpec = {
+            slideInHorizontally(spring(0.86f, 260f)) { it }
+                .togetherWith(slideOutHorizontally(spring(0.86f, 260f)) { -it })
+        },
+        label = "next visit",
+    ) { visit ->
+        if (visit == null) return@AnimatedContent
+        val done = "$visit" in profile.doneVisits
+        RailRow(
+            strip = visit - 1,
+            modifier = Modifier.toggleable(value = done, role = Role.Checkbox) {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                profile.setVisitDone(visit, it)
+            },
+            rail = { Diamond(done, strip = visit - 1, size = RailWidth, isNext = true) },
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 9.dp)) {
+                Text(Strings.clinicVisitNumber.with(visit), style = MaterialTheme.typography.titleLarge)
+                val date = Pregnancy.dateOfWeek(stage.dueDate, Pregnancy.CLINIC_VISIT_WEEKS[visit - 1])
+                Text(Strings.before.with(date.shortText), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
 }
 
 @Composable
@@ -240,26 +317,29 @@ private fun NextVaccines(profile: ProfileStore, onOpenChild: () -> Unit) {
     val visit = Vaccines.nextVisit(schedule, profile.givenDoses) ?: return
     val status = Vaccines.status(visit, schedule.getValue(visit), birth, profile.givenDoses, LocalToday.current)
     val name = VaccineContent.visits.getValue(visit).text
-    val due = status == VisitStatus.DUE || status == VisitStatus.LATE
-    Spacer(Modifier.height(12.dp))
-    LinkCard(
-        icon = R.drawable.ic_vaccines,
-        title = Strings.nextVaccines.text,
-        body = if (due) "$name. ${Strings.statuses.getValue(status).text}" else "$name, ${visit.dateFor(birth).text}",
-        onClick = onOpenChild,
-        container = if (due) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-        content = if (due) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,
-        iconTint = if (due) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.primary,
-    )
+    val date = visit.dateFor(birth).shortText
+    Section(Modifier.clickable(role = Role.Button, onClick = onOpenChild)) {
+        Heading(Strings.nextVaccines.text)
+        Text(
+            text = if (status == VisitStatus.UPCOMING) {
+                "$name, $date"
+            } else {
+                "$name, $date. ${Strings.statuses.getValue(status).text}."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(horizontal = Edge),
+        )
+        TextLink(Strings.openList.text, onOpenChild, Modifier.padding(horizontal = Edge))
+    }
 }
 
-/** Three tips for where she is now. They change from week to week. */
-private fun tipsFor(stage: Stage): List<Tip> {
+/** One thing that matters now. It changes every week. */
+private fun tipFor(stage: Stage): Tip {
     val (tips, turn) = when (stage) {
-        Stage.Unknown -> MotherContent.tips.getValue(Trimester.FIRST) to 0
+        Stage.Unknown -> MotherContent.tips.getValue(Trimester.FIRST) to 4
         is Stage.Pregnant -> MotherContent.tips.getValue(stage.trimester) to stage.weeks
         is Stage.PastDue -> MotherContent.tips.getValue(Trimester.THIRD) to 0
-        is Stage.Born -> MotherContent.afterBirth to 0
+        is Stage.Born -> MotherContent.afterBirth to stage.age.count
     }
-    return List(3) { tips[(turn + it) % tips.size] }
+    return tips[turn % tips.size]
 }

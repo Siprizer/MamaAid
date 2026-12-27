@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shown for a moment while the app opens. It matches the app background in Color.kt. -->
+<!-- Shown for a moment while the app opens. It matches the home field in Color.kt. -->
 <resources>
-    <color name="window_background">#FFFFFFFF</color>
+    <color name="window_background">#FFF7BE3B</color>
 </resources>

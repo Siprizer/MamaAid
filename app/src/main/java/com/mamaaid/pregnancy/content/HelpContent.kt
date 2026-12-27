@@ -13,11 +13,11 @@ data class DangerGroup(val title: Tr, val signs: List<Tr>)
 data class PhoneLine(val name: Tr, val number: String)
 
 object HelpContent {
-    val AMBULANCE = PhoneLine(Tr("Ambulance", "Ambulensi"), "912")
+    val AMBULANCE = PhoneLine(Tr("Ambulance, free", "Ambulensi, ya bwereere"), "912")
 
     val phoneLines = listOf(
         AMBULANCE,
-        PhoneLine(Tr("Ministry of Health", "Minisitule y'Ebyobulamu"), "0800 100 066"),
+        PhoneLine(Tr("Ministry of Health, free", "Minisitule y'Ebyobulamu, ya bwereere"), "0800 100 066"),
     )
 
     /** Sources: UNICEF Uganda key family care practices, and WHO Essential Newborn Care. */

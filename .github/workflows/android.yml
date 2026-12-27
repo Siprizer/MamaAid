@@ -49,6 +49,21 @@ jobs:
           name: screenshots
           path: app/build/screens
 
+      # MotionTest saves every frame at 62.5 frames a second. This turns them into short films.
+      - name: Film the animations
+        if: always()
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null
+          mkdir -p films
+          for n in a b c; do
+            ffmpeg -loglevel error -framerate 62.5 -i app/build/film/$n-%04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p films/$n.mp4 || true
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: animations
+          path: films
+
       - name: Hand the release build to the phone check
         uses: actions/upload-artifact@v7
         with:
