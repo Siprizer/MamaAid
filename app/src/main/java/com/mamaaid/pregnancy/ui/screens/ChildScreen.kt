@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,16 +42,19 @@ import com.mamaaid.pregnancy.domain.VaccineKind
 import com.mamaaid.pregnancy.domain.VaccineVisit
 import com.mamaaid.pregnancy.domain.Vaccines
 import com.mamaaid.pregnancy.domain.VisitStatus
-import com.mamaaid.pregnancy.ui.cloth.Diamond
+import com.mamaaid.pregnancy.ui.beads.BeadTick
+import com.mamaaid.pregnancy.ui.beads.Glass
+import com.mamaaid.pregnancy.ui.components.BandedButton
 import com.mamaaid.pregnancy.ui.components.CapFontScale
 import com.mamaaid.pregnancy.ui.components.Edge
 import com.mamaaid.pregnancy.ui.components.FieldPage
 import com.mamaaid.pregnancy.ui.components.LocalToday
 import com.mamaaid.pregnancy.ui.components.PlusMinus
-import com.mamaaid.pregnancy.ui.components.PointedButton
 import com.mamaaid.pregnancy.ui.components.RailRow
 import com.mamaaid.pregnancy.ui.components.RailWidth
 import com.mamaaid.pregnancy.ui.components.RollingNumber
+import com.mamaaid.pregnancy.ui.components.RowBead
+import com.mamaaid.pregnancy.ui.components.RowHeight
 import com.mamaaid.pregnancy.ui.components.Section
 import com.mamaaid.pregnancy.ui.components.TextLink
 import com.mamaaid.pregnancy.ui.components.TopRow
@@ -77,7 +81,7 @@ fun ChildScreen(profile: ProfileStore, onAddBirthDate: () -> Unit) {
                     if (birth == null) {
                         Text(Strings.addBirthDateBody.text, style = MaterialTheme.typography.bodyLarge)
                         Spacer(Modifier.height(16.dp))
-                        PointedButton(
+                        BandedButton(
                             Strings.addBirthDate.text,
                             onAddBirthDate,
                             container = fields.onField,
@@ -149,9 +153,11 @@ private fun VisitSection(
     val name = VaccineContent.visits.getValue(visit).text
     var open by rememberSaveable { mutableStateOf(startsOpen) }
 
-    // The large diamond stands for the whole visit. Tapping it ticks everything given that day.
+    // Ticked with the large bead, the small ones follow one after another. Ticked alone, none waits.
+    var together by remember { mutableStateOf(false) }
+
+    // The large bead stands for the whole visit. Tapping it ticks everything given that day.
     RailRow(
-        strip = index,
         rail = {
             Box(
                 if (birth == null) {
@@ -160,12 +166,20 @@ private fun VisitSection(
                     Modifier
                         .toggleable(value = allGiven, role = Role.Checkbox) { given ->
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            together = true
                             profile.setDosesGiven(doses.map { it.id }, given)
                         }
                         .semantics { contentDescription = name }
                 },
             ) {
-                Diamond(allGiven, strip = index, size = RailWidth, isNext = nextDose?.visit == visit, row = index)
+                BeadTick(
+                    allGiven,
+                    Glass.forVisit(index),
+                    bead = RowBead,
+                    width = RailWidth,
+                    height = RowHeight,
+                    isNext = nextDose?.visit == visit,
+                )
             }
         },
     ) {
@@ -173,7 +187,7 @@ private fun VisitSection(
             Modifier
                 .weight(1f)
                 .clickable(onClickLabel = (if (open) Strings.showLess else Strings.showMore).text) { open = !open }
-                .heightIn(min = RailWidth)
+                .heightIn(min = RowHeight)
                 .padding(start = 16.dp, end = Edge, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -199,7 +213,7 @@ private fun VisitSection(
     Unfold(open) {
         Column {
             if (status == VisitStatus.LATE) {
-                RailRow(index) {
+                RailRow {
                     Text(
                         Strings.lateHelp.text,
                         style = MaterialTheme.typography.bodyMedium,
@@ -209,11 +223,19 @@ private fun VisitSection(
             }
             doses.forEachIndexed { row, dose ->
                 key(dose.id) {
-                    DoseRow(dose, index, row, profile, isNext = dose == nextDose, canTick = birth != null)
+                    DoseRow(
+                        dose = dose,
+                        glass = Glass.forVisit(index),
+                        turn = if (together) row + 1 else 0,
+                        profile = profile,
+                        isNext = dose == nextDose,
+                        canTick = birth != null,
+                        onTick = { together = false },
+                    )
                 }
             }
             if (birth != null && !allGiven && doses.all { it.kind == VaccineKind.MALARIA }) {
-                RailRow(index) {
+                RailRow {
                     TextLink(
                         Strings.malariaNotOffered.text,
                         onClick = { profile.updateMalariaOffered(false) },
@@ -225,16 +247,17 @@ private fun VisitSection(
     }
 }
 
-private val DoseDiamond = 54.dp
+private val DoseHeight = 56.dp
 
 @Composable
 private fun DoseRow(
     dose: Dose,
-    strip: Int,
-    row: Int,
+    glass: Glass,
+    turn: Int,
     profile: ProfileStore,
     isNext: Boolean,
     canTick: Boolean,
+    onTick: () -> Unit,
 ) {
     val info = VaccineContent.info(dose)
     val name = info.name.text
@@ -244,16 +267,16 @@ private fun DoseRow(
     var open by rememberSaveable { mutableStateOf(false) }
 
     RailRow(
-        strip = strip,
         rail = {
             Box(
                 Modifier
-                    .size(RailWidth, DoseDiamond + 8.dp)
+                    .size(RailWidth, DoseHeight)
                     .then(
                         if (canTick) {
                             Modifier
                                 .toggleable(value = given, role = Role.Checkbox) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onTick()
                                     profile.setDoseGiven(dose.id, it)
                                 }
                                 .semantics { contentDescription = "$name, $label" }
@@ -262,14 +285,16 @@ private fun DoseRow(
                         },
                     ),
                 contentAlignment = Alignment.TopCenter,
-            ) { Diamond(given, strip = strip, size = DoseDiamond, isNext = isNext, row = row) }
+            ) {
+                BeadTick(given, glass, bead = 30.dp, width = RailWidth, height = DoseHeight, isNext = isNext, turn = turn)
+            }
         },
     ) {
         Column(
             Modifier
                 .weight(1f)
                 .clickable(onClickLabel = (if (open) Strings.showLess else Strings.showMore).text) { open = !open }
-                .heightIn(min = DoseDiamond + 8.dp)
+                .heightIn(min = DoseHeight)
                 .padding(start = 16.dp, end = Edge, top = 4.dp, bottom = 10.dp),
         ) {
             Text(name, style = MaterialTheme.typography.titleSmall)

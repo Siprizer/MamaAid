@@ -20,16 +20,24 @@ Android 7 up.
 
 ## The look
 
-<img src="docs/screenshots/motion.gif" width="300" alt="A due date is saved and the cloth is woven. A clinic visit is ticked, then the red band opens into the danger signs.">
+<img src="docs/screenshots/motion.gif" width="300" alt="A due date is saved and beads slide onto a string around the photo. A clinic visit is ticked, then the red band opens into the danger signs.">
 
-The design comes from the photo of a mother and her baby. Its colours are the colours of her clothes,
-and the band of diamonds copies the pattern of her wrap, stitch by stitch. One diamond is woven for
-each week of pregnancy, or for each vaccine given. The same diamond marks what is done, the chosen day
-in the calendar and the current tab.
+The design comes from the photo, and the beads that the mothers and babies in it are wearing. The home
+page puts a string of beads around them: one bead for each week of pregnancy, or for each vaccine given.
+Lists are beads on a string too, and buttons have coloured bands like the long bead in the middle of
+the baby's necklace.
 
-Movement shows what changed, and nothing else moves. Pages slide past each other like strips of cloth,
-the red band opens into the danger signs, and a tick is woven in. Another tap can interrupt any of it.
-If animations are switched off in the phone's settings, everything appears at once.
+Movement shows what changed, and nothing else moves. Beads slide onto the string until they meet, a tick
+rolls in from the edge, pages pass side by side, and the red band opens into the danger signs. Another tap
+can interrupt any of it. If animations are switched off in the phone's settings, everything appears at once.
+
+### Photo
+
+Mothers and babies in Karamoja, Uganda. Photo: Tine Frank, USAID, 2017. It is in the public domain as a
+work of the United States government, and comes from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Empowering_women_to_build_resilience_in_Karamoja,_Uganda_(24768122127).jpg).
+The app shows two round crops of it. USAID, the photographer and the people in the photo have no part in
+MamaAid and do not endorse it. The app gives the same credit under **Help**, **Photo credits**.
 
 ## Privacy
 
@@ -61,7 +69,8 @@ Open the project in Android Studio, or run:
 ```
 
 GitHub also builds every push. The test APK and all the screenshots are on the run page under
-**Actions**, with short films of the animations, and the release build is tried on emulated phones running Android 7 and Android 15.
+**Actions**, with short films of the animations, and the release build is tried on emulated phones
+running Android 7 and Android 15.
 
 ### Finding your way around
 
@@ -70,11 +79,8 @@ GitHub also builds every push. The test APK and all the screenshots are on the r
 | `content` | Every word in the app, in both languages |
 | `domain` | Weeks, due dates and the vaccine schedule |
 | `data` | Language and saved dates |
-| `ui/cloth` | The woven pattern, and the diamond that is ticked |
+| `ui/beads` | The beads, the necklace on the home page, and the bead that is ticked |
 | `ui/components`, `ui/screens`, `ui/theme` | Everything else on the screen |
-
-The photo that the picture of the mother was cut from is in `art`. It is only 436 by 640 pixels, so a
-larger original would look sharper on newer phones.
 
 To add a language, add it to `Language` and `Tr` in `data/Language.kt`. The compiler then points to
 every line that still needs translating.

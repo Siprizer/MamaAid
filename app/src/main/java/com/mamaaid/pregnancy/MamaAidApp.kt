@@ -47,6 +47,7 @@ import com.mamaaid.pregnancy.ui.components.TabStrip
 import com.mamaaid.pregnancy.ui.components.rememberWayback
 import com.mamaaid.pregnancy.ui.components.silentIf
 import com.mamaaid.pregnancy.ui.screens.ChildScreen
+import com.mamaaid.pregnancy.ui.screens.CreditsScreen
 import com.mamaaid.pregnancy.ui.screens.DangerSignsScreen
 import com.mamaaid.pregnancy.ui.screens.DateKind
 import com.mamaaid.pregnancy.ui.screens.DatesScreen
@@ -61,6 +62,7 @@ import kotlinx.coroutines.launch
 private const val DANGER = "danger/"
 private const val DATES = "dates/"
 private const val PRIVACY = "privacy"
+private const val CREDITS = "credits"
 
 /** The tab that is open, and the page over it if there is one. */
 private class Place(tab: Tab, over: String?) {
@@ -130,7 +132,11 @@ fun MamaAidApp(
                         )
                         Tab.MOTHER -> MotherScreen(profile, place::openDangerSigns)
                         Tab.CHILD -> ChildScreen(profile, onAddBirthDate = { place.openDates(DateKind.BIRTH) })
-                        Tab.HELP -> HelpScreen(place::openDangerSigns, onOpenPrivacy = { place.over = PRIVACY })
+                        Tab.HELP -> HelpScreen(
+                            place::openDangerSigns,
+                            onOpenPrivacy = { place.over = PRIVACY },
+                            onOpenCredits = { place.over = CREDITS },
+                        )
                     }
                 }
                 TabBar(
@@ -150,6 +156,7 @@ fun MamaAidApp(
                 val close = { place.over = null }
                 when {
                     route == PRIVACY -> PrivacyScreen(onBack = close)
+                    route == CREDITS -> CreditsScreen(onBack = close)
                     route.startsWith(DANGER) -> DangerSignsScreen(onBack = close)
                     else -> DatesScreen(
                         profile = profile,

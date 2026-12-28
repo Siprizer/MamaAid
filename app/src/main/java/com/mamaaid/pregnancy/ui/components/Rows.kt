@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,40 +49,33 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.mamaaid.pregnancy.ui.cloth.Weave
-import com.mamaaid.pregnancy.ui.theme.Thread
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
-/** The strip of cloth down the left side of every list of things to tick. */
-val RailWidth = 72.dp
+/** The string down the left side of every list of things to tick. */
+val RailWidth = 64.dp
 
-/**
- * One row beside the rail. Rows are stacked with no gaps, so their diamonds hang from one thread.
- */
+/** A row with a title and a line under it. */
+val RowHeight = 72.dp
+
+/** The size of the bead for a whole row. */
+val RowBead = 40.dp
+
+/** One row beside the string. Rows are stacked with no gaps, so their beads are all on one string. */
 @Composable
 fun RailRow(
-    strip: Int,
     modifier: Modifier = Modifier,
     rail: @Composable () -> Unit = {},
     content: @Composable RowScope.() -> Unit,
 ) {
-    val thread = Weave.STRIPS[strip.mod(Weave.STRIPS.size)]
+    val string = MaterialTheme.colorScheme.onBackground
     Row(
         modifier
             .fillMaxWidth()
             .drawBehind {
-                val width = RailWidth.toPx()
-                drawRect(Thread.ground, size = Size(width, size.height))
-                val line = 1.5.dp.toPx()
-                for (side in listOf(-3.dp, 1.5.dp)) {
-                    drawRect(
-                        thread.copy(alpha = 0.55f),
-                        topLeft = Offset(width / 2 + side.toPx(), 0f),
-                        size = Size(line, size.height),
-                    )
-                }
+                val line = 1.8.dp.toPx()
+                drawRect(string, Offset((RailWidth.toPx() - line) / 2, 0f), Size(line, size.height))
             },
         verticalAlignment = Alignment.Top,
     ) {

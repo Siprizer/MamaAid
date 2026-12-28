@@ -16,14 +16,14 @@ import androidx.compose.ui.graphics.toArgb
 import com.mamaaid.pregnancy.data.LanguageManager
 import com.mamaaid.pregnancy.data.ProfileStore
 import com.mamaaid.pregnancy.ui.theme.MamaAidTheme
-import com.mamaaid.pregnancy.ui.theme.Thread
+import com.mamaaid.pregnancy.ui.theme.Night
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
     private var today by mutableStateOf(LocalDate.now())
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.dark(Thread.ground.toArgb()))
+        enableEdgeToEdge(navigationBarStyle = SystemBarStyle.dark(Night.toArgb()))
         super.onCreate(savedInstanceState)
         val languageManager = LanguageManager(this)
         val profile = ProfileStore(this)

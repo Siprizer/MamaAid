@@ -10,17 +10,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** The threads of the wrap in the photo. They never change, in light or dark. */
-object Thread {
-    val ground = Color(0xFF1A1512)
-    val gold = Color(0xFFF5B42C)
-    val white = Color(0xFFF4F0E8)
-    val teal = Color(0xFF2F9EC4)
-    val pink = Color(0xFFF7A9B8)
-}
+/** The dark of the tab bar and of words on a coloured field. It never changes, in light or dark. */
+val Night = Color(0xFF1A1512)
 
 /**
- * Each tab is a field of colour taken from the mother's clothes and the first MamaAid icon.
+ * Each tab is a field of one bright colour. Pink and yellow come from the first MamaAid icon, and blue
+ * and green from the clothes and beads in the photo.
  * Text on every field has a contrast of at least 5 to 1.
  */
 @Immutable
@@ -40,7 +35,7 @@ internal val LightFields = Fields(
     child = Color(0xFF86CBF1),
     help = Color(0xFFB9D06C),
     danger = Color(0xFFC6261D),
-    onField = Thread.ground,
+    onField = Night,
 )
 
 /** Deep enough for a dark bedroom. */
@@ -56,14 +51,15 @@ internal val DarkFields = Fields(
 val LocalFields = staticCompositionLocalOf { LightFields }
 
 internal val LightColors = lightColorScheme(
-    primary = Thread.ground,
+    primary = Night,
     onPrimary = Color.White,
     background = Color.White,
-    onBackground = Thread.ground,
+    onBackground = Night,
     surface = Color.White,
-    onSurface = Thread.ground,
+    onSurface = Night,
     onSurfaceVariant = Color(0xFF5B524B),
     surfaceContainerHigh = Color.White,
+    outline = Color(0xFF82776D),
     outlineVariant = Color(0xFFDDD6CF),
     error = Color(0xFFB3211A),
     onError = Color.White,
@@ -71,13 +67,14 @@ internal val LightColors = lightColorScheme(
 
 internal val DarkColors = darkColorScheme(
     primary = Color(0xFFF3ECE3),
-    onPrimary = Thread.ground,
+    onPrimary = Night,
     background = Color(0xFF120E0C),
     onBackground = Color(0xFFF3ECE3),
     surface = Color(0xFF120E0C),
     onSurface = Color(0xFFF3ECE3),
     onSurfaceVariant = Color(0xFFC0B5AB),
     surfaceContainerHigh = Color(0xFF241D19),
+    outline = Color(0xFF9A8F85),
     outlineVariant = Color(0xFF3D342E),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),

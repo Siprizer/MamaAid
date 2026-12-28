@@ -64,7 +64,8 @@ import com.mamaaid.pregnancy.data.ProfileStore
 import com.mamaaid.pregnancy.domain.Pregnancy
 import com.mamaaid.pregnancy.domain.Stage
 import com.mamaaid.pregnancy.domain.Trimester
-import com.mamaaid.pregnancy.ui.cloth.Diamond
+import com.mamaaid.pregnancy.ui.beads.BeadTick
+import com.mamaaid.pregnancy.ui.beads.Glass
 import com.mamaaid.pregnancy.ui.components.CapFontScale
 import com.mamaaid.pregnancy.ui.components.DangerBand
 import com.mamaaid.pregnancy.ui.components.Edge
@@ -73,6 +74,8 @@ import com.mamaaid.pregnancy.ui.components.Heading
 import com.mamaaid.pregnancy.ui.components.LocalToday
 import com.mamaaid.pregnancy.ui.components.RailRow
 import com.mamaaid.pregnancy.ui.components.RailWidth
+import com.mamaaid.pregnancy.ui.components.RowBead
+import com.mamaaid.pregnancy.ui.components.RowHeight
 import com.mamaaid.pregnancy.ui.components.Section
 import com.mamaaid.pregnancy.ui.components.TopRow
 import com.mamaaid.pregnancy.ui.components.shortText
@@ -265,14 +268,13 @@ private fun ClinicVisits(stage: Stage, profile: ProfileStore) {
             val isNext = number == next
             val glow by animateFloatAsState(if (isNext) 1f else 0f, tween(350), label = "next")
             RailRow(
-                strip = index / 2,
                 modifier = Modifier
                     .background(fields.home.copy(alpha = glow))
                     .toggleable(value = done, role = Role.Checkbox) {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         profile.setVisitDone(number, it)
                     },
-                rail = { Diamond(done, strip = index / 2, size = RailWidth, isNext = isNext, row = index) },
+                rail = { BeadTick(done, Glass.forVisit(index), RowBead, RailWidth, RowHeight, isNext = isNext) },
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 9.dp)) {
                     val color = if (isNext) fields.onField else Color.Unspecified

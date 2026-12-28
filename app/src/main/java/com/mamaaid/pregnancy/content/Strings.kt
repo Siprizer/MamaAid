@@ -105,7 +105,7 @@ object Strings {
     )
     val afterBirth = Tr("After birth", "Ng'omaze okuzaala")
     val afterBirthShort = Tr("After birth", "Ng'ozadde")
-    val tapWhenDone = Tr("Tap the diamond when you have been.", "Koona ku kabonero ng'omaze okugendayo.")
+    val tapWhenDone = Tr("Tap the circle when you have been.", "Koona ku kabonero ng'omaze okugendayo.")
     val tipKinds = mapOf(
         TipKind.FOOD to Tr("Food", "Emmere"),
         TipKind.WATER to Tr("Water", "Amazzi"),
@@ -132,7 +132,7 @@ object Strings {
     // Two lines beside the number, so nothing moves when the count reaches 10
     val ofGiven = Tr("of %s\nvaccines given", "ku %s\nzimuweereddwa")
     val tickFromCard = Tr(
-        "Tap the diamond for each vaccine that is already on your child's card.",
+        "Tap the circle for each vaccine that is already on your child's card.",
         "Koona ku kabonero ka buli kugema okuli ku kaadi y'omwana.",
     )
     val lateHelp = Tr(
@@ -167,6 +167,7 @@ object Strings {
     val questions = Tr("Questions mothers ask", "Bamaama bye babuuza")
     val aboutTitle = Tr("About this app", "Ebikwata ku app eno")
     val privacyPolicy = Tr("Privacy policy", "Enkola y'ebyama")
+    val photoCredits = Tr("Photo credits", "Ebifaananyi gye biva")
     val writeToUs = Tr("Write to us", "Tuwandiikire")
 
     // Danger signs

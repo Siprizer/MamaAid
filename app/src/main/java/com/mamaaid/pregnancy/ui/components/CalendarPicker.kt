@@ -36,8 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -169,15 +167,15 @@ private fun Day(
             .selectable(
                 selected = selected,
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null, // the diamond growing is the answer to the tap
+                indication = null, // the circle growing is the answer to the tap
                 enabled = enabled,
                 role = Role.RadioButton,
                 onClick = onClick,
             )
             .semantics { contentDescription = description }
             .drawBehind {
-                if (isToday) drawPath(diamond(size.minDimension * 0.94f), colors.onSurface, style = Stroke(2.dp.toPx()))
-                if (grown > 0f) drawPath(diamond(size.minDimension * grown), colors.onSurface)
+                if (isToday) drawCircle(colors.onSurface, size.minDimension * 0.43f, style = Stroke(2.dp.toPx()))
+                if (grown > 0f) drawCircle(colors.onSurface, size.minDimension * 0.45f * grown)
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -192,14 +190,6 @@ private fun Day(
             modifier = Modifier.clearAndSetSemantics { },
         )
     }
-}
-
-private fun DrawScope.diamond(across: Float) = Path().apply {
-    moveTo(center.x, center.y - across / 2)
-    lineTo(center.x + across / 2, center.y)
-    lineTo(center.x, center.y + across / 2)
-    lineTo(center.x - across / 2, center.y)
-    close()
 }
 
 @Composable

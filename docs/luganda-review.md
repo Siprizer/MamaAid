@@ -224,7 +224,7 @@ Write any fix in the last column, then change the same line in
 | Third | Egisembayo | |
 | After birth | Ng'omaze okuzaala | |
 | After birth | Ng'ozadde | |
-| Tap the diamond when you have been. | Koona ku kabonero ng'omaze okugendayo. | |
+| Tap the circle when you have been. | Koona ku kabonero ng'omaze okugendayo. | |
 | Food | Emmere | |
 | Water | Amazzi | |
 | Rest | Okuwummula | |
@@ -239,7 +239,7 @@ Write any fix in the last column, then change the same line in
 | Add your baby's birth date to see the day for each visit. | Teekamu olunaku omwana lwe yazaalibwa olabe olunaku lwa buli kugema. | |
 | %s of %s vaccines given | Okugema %s ku %s kuwedde | |
 | of %s vaccines given | ku %s zimuweereddwa | |
-| Tap the diamond for each vaccine that is already on your child's card. | Koona ku kabonero ka buli kugema okuli ku kaadi y'omwana. | |
+| Tap the circle for each vaccine that is already on your child's card. | Koona ku kabonero ka buli kugema okuli ku kaadi y'omwana. | |
 | If your child has had these, tick them. If not, go to the health centre as soon as you can. They will say which ones can still be given. | Omwana bw'aba yabigemebwa, biteekeko akabonero. Bw'aba tannabigemebwa, mutwale mu ddwaliro amangu ddala nga bw'osobola. Omusawo ajja kukugamba ebikyasoboka. | |
 | Protects against | Eddagala lino litangira | |
 | What happens | Ekikolebwa | |
@@ -253,6 +253,7 @@ Write any fix in the last column, then change the same line in
 | Questions mothers ask | Bamaama bye babuuza | |
 | About this app | Ebikwata ku app eno | |
 | Privacy policy | Enkola y'ebyama | |
+| Photo credits | Ebifaananyi gye biva | |
 | Write to us | Tuwandiikire | |
 | day old | olunaku | |
 | days old | ennaku | |

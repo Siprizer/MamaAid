@@ -48,7 +48,7 @@ import com.mamaaid.pregnancy.ui.components.text
 import com.mamaaid.pregnancy.ui.theme.LocalFields
 
 @Composable
-fun HelpScreen(onOpenDangerSigns: () -> Unit, onOpenPrivacy: () -> Unit) {
+fun HelpScreen(onOpenDangerSigns: () -> Unit, onOpenPrivacy: () -> Unit, onOpenCredits: () -> Unit) {
     val context = LocalContext.current
     FieldPage(
         field = LocalFields.current.help,
@@ -71,6 +71,7 @@ fun HelpScreen(onOpenDangerSigns: () -> Unit, onOpenPrivacy: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             TextLink(Strings.privacyPolicy.text, onOpenPrivacy, Modifier.padding(horizontal = Edge))
+            TextLink(Strings.photoCredits.text, onOpenCredits, Modifier.padding(horizontal = Edge))
             TextLink(Strings.writeToUs.text, context::writeToUs, Modifier.padding(horizontal = Edge))
         }
     }
@@ -136,10 +137,13 @@ fun Context.dial(number: String) =
 private fun Context.writeToUs() =
     open(Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", PrivacyPolicy.EMAIL, null)))
 
+/** Opens a web page in the browser. MamaAid itself has no internet permission. */
+fun Context.openPage(url: String) = open(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
 private fun Context.open(intent: Intent) {
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
-        // No dialler or mail app, for example on a tablet. The number is still on the screen.
+        // No dialler, mail app or browser, for example on a tablet. The number is still on the screen.
     }
 }

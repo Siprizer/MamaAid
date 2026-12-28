@@ -61,7 +61,7 @@ class MotionTest {
     @Test
     fun pregnancy() {
         open(ProfileStore(context).apply { savePregnancy(today.plusDays(112)) })
-        film(1900, "a") // the cloth is woven
+        film(1900, "a") // the beads are strung
         compose.onNode(isToggleable() and hasText("Clinic visit 3")).performClick()
         film(2200, "a") // the visit is ticked, and the next one arrives
         compose.onNodeWithText("Danger signs").performClick()
@@ -97,10 +97,10 @@ class MotionTest {
         compose.onNodeWithText("10 weeks").performClick()
         film(700, "b")
         tab("Home")
-        film(1500, "b") // the new diamonds are woven here too
+        film(1500, "b") // only the new beads slide on
     }
 
-    /** The first minute with the app, from no date to a woven cloth. */
+    /** The first minute with the app, from no date to a string of beads. */
     @Test
     fun firstDate() {
         open(ProfileStore(context))
@@ -116,6 +116,6 @@ class MotionTest {
         compose.onNodeWithContentDescription("21 March 2027").performClick()
         film(700, "c")
         compose.onNodeWithText("Save 21 March").performClick()
-        film(2200, "c") // the page slides away and the cloth is woven
+        film(2200, "c") // the page slides away and the beads are strung
     }
 }

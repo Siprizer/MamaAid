@@ -32,9 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -43,7 +45,7 @@ import com.mamaaid.pregnancy.R
 import com.mamaaid.pregnancy.content.Strings
 import com.mamaaid.pregnancy.data.Tr
 import com.mamaaid.pregnancy.ui.theme.LightFields
-import com.mamaaid.pregnancy.ui.theme.Thread
+import com.mamaaid.pregnancy.ui.theme.Night
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -57,19 +59,18 @@ enum class Tab(val route: String, val title: Tr, @DrawableRes val icon: Int, val
 }
 
 /**
- * The tabs, on a strip of dark cloth. The diamond behind the current tab stretches into a weaver's
- * shuttle as it crosses to the next one.
+ * The tabs. The round bead behind the current one stretches as it rolls across to the next.
  */
 @Composable
 fun TabBar(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     val position by animateFloatAsState(
         current.ordinal.toFloat(),
         spring(dampingRatio = 0.78f, stiffness = 330f),
-        label = "shuttle",
+        label = "bead",
     )
 
     Column(
-        modifier.fillMaxWidth().background(Thread.ground),
+        modifier.fillMaxWidth().background(Night),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
@@ -84,18 +85,15 @@ fun TabBar(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier)
                     val centerY = 26.dp.toPx()
                     // 0 when it rests on a tab, 1 when it is halfway between two
                     val travel = (abs(position - position.roundToInt()) * 2).coerceIn(0f, 1f)
-                    val halfWidth = 24.dp.toPx() * (1f + 1.1f * travel)
-                    val halfHeight = 24.dp.toPx() * (1f - 0.55f * travel)
-                    drawPath(
-                        Path().apply {
-                            moveTo(centerX, centerY - halfHeight)
-                            lineTo(centerX + halfWidth, centerY)
-                            lineTo(centerX, centerY + halfHeight)
-                            lineTo(centerX - halfWidth, centerY)
-                            close()
-                        },
-                        // It leaves already carrying the thread of the tab it is going to
+                    val half = 23.dp.toPx()
+                    val halfWidth = half * (1f + 0.75f * travel)
+                    val halfHeight = half * (1f - 0.3f * travel)
+                    drawRoundRect(
+                        // It leaves already in the colour of the tab it is going to
                         current.color,
+                        topLeft = Offset(centerX - halfWidth, centerY - halfHeight),
+                        size = Size(halfWidth * 2, halfHeight * 2),
+                        cornerRadius = CornerRadius(halfHeight),
                     )
                 },
         ) {
@@ -108,7 +106,7 @@ fun TabBar(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier)
                         .selectable(
                             selected = tab == current,
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null, // the shuttle is the answer to the tap
+                            indication = null, // the bead is the answer to the tap
                             role = Role.Tab,
                             onClick = { onSelect(tab) },
                         ),
@@ -116,11 +114,11 @@ fun TabBar(current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier)
                     verticalArrangement = Arrangement.Top,
                 ) {
                     Box(Modifier.height(50.dp), contentAlignment = Alignment.Center) {
-                        // Drawn here so that a moving shuttle redraws the icons and nothing else
+                        // Drawn here so that a moving bead redraws the icons and nothing else
                         Spacer(
                             Modifier.size(25.dp).drawBehind {
                                 val near = (1f - abs(position - tab.ordinal) * 1.6f).coerceIn(0f, 1f)
-                                val tint = ColorFilter.tint(lerp(Color.White, Thread.ground, near))
+                                val tint = ColorFilter.tint(lerp(Color.White, Night, near))
                                 with(icon) { draw(size, colorFilter = tint) }
                             },
                         )

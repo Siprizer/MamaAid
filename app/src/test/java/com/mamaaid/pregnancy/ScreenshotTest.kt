@@ -148,6 +148,9 @@ class ScreenshotTest {
     @Test @Config(qualifiers = LONG)
     fun privacy() = shoot("20-privacy", route = "privacy")
 
+    @Test @Config(qualifiers = LONG)
+    fun credits() = shoot("28-credits", route = "credits")
+
     // The pictures in the README
     @Test fun readme_home() = shoot("readme-home", setUp = week24)
     @Test fun readme_child() = shoot("readme-child", route = "child", setUp = baby)

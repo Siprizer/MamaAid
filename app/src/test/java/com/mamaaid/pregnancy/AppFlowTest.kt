@@ -92,7 +92,7 @@ class AppFlowTest {
         compose.onNodeWithContentDescription("Tuberculosis vaccine, BCG").performScrollTo()
             .assertIsOff().performClick().assertIsOn()
         compose.onNodeWithContentDescription("1 of 24 vaccines given").assertExists()
-        // The large diamond stands for everything given on that day.
+        // The large bead stands for everything given on that day.
         compose.onNodeWithContentDescription("At birth").performScrollTo().assertIsOff().performClick().assertIsOn()
         compose.onNodeWithContentDescription("3 of 24 vaccines given").assertExists()
         compose.onNodeWithText("All given. 27 December 2026").assertExists()
@@ -197,6 +197,16 @@ class AppFlowTest {
         }
         compose.onNodeWithText("When is your baby due?").assertIsDisplayed()
         compose.onNodeWithText("Bleeding from the vagina").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the photo is credited`() {
+        open()
+        tap("Help")
+        scrollAndTap("Photo credits")
+        compose.onNodeWithText("Tine Frank, USAID", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("public domain", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("See it on Wikimedia Commons").performScrollTo().assertIsDisplayed()
     }
 
     @Test

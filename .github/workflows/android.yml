@@ -18,6 +18,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Robolectric downloads Android itself, and Maven sometimes turns GitHub away
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-14
       - uses: gradle/actions/setup-gradle@v6
         with:
           # Fewer downloads, so Maven Central is less likely to refuse the build.
@@ -27,8 +32,19 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleDebug assembleRelease --continue --stacktrace 2>&1 | tee build.log
-          exit ${PIPESTATUS[0]}
+          for try in 1 2 3; do
+            ./gradlew testDebugUnitTest assembleDebug assembleRelease --continue --stacktrace 2>&1 | tee build.log
+            result=${PIPESTATUS[0]}
+            # Only a refused download is worth another try. A failed test is not.
+            [ $result = 0 ] || ! grep -rq "Failed to fetch maven artifact" app/build/test-results && break
+            sleep 45
+          done
+          exit $result
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-14
 
       - name: Report
         if: always()

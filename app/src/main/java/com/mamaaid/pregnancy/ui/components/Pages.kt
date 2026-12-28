@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import com.mamaaid.pregnancy.ui.theme.Thread
+import com.mamaaid.pregnancy.ui.theme.Night
 
 /** True once the page has stopped moving and nothing lies over it. */
 val LocalArrived = staticCompositionLocalOf<() -> Boolean> { { true } }
@@ -152,17 +152,17 @@ fun PageOver(
             // A dark hem, only on the screen while the page moves. It tells one gold page from another.
             .drawBehind {
                 val hem = 7.dp.toPx()
-                drawRect(Thread.ground, topLeft = Offset(0f, -hem), size = Size(size.width, hem))
+                drawRect(Night, topLeft = Offset(0f, -hem), size = Size(size.width, hem))
             }
             .silentIf(route == null),
     ) {
         saved.SaveableStateProvider(here) { page(here) }
-        // Dark cloth behind the system buttons
+        // The dark of the tab bar carries on behind the system buttons
         Spacer(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Thread.ground)
+                .background(Night)
                 .windowInsetsBottomHeight(WindowInsets.navigationBars),
         )
     }

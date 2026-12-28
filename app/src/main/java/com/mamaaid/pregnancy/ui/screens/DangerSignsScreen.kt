@@ -32,16 +32,17 @@ import com.mamaaid.pregnancy.content.HelpContent
 import com.mamaaid.pregnancy.content.Strings
 import com.mamaaid.pregnancy.data.Language
 import com.mamaaid.pregnancy.data.Tr
+import com.mamaaid.pregnancy.ui.beads.Glass
+import com.mamaaid.pregnancy.ui.components.BandedButton
 import com.mamaaid.pregnancy.ui.components.Edge
 import com.mamaaid.pregnancy.ui.components.FieldPage
 import com.mamaaid.pregnancy.ui.components.Heading
 import com.mamaaid.pregnancy.ui.components.LocalLanguage
-import com.mamaaid.pregnancy.ui.components.PointedButton
 import com.mamaaid.pregnancy.ui.components.Section
 import com.mamaaid.pregnancy.ui.components.TopRow
 import com.mamaaid.pregnancy.ui.components.text
 import com.mamaaid.pregnancy.ui.theme.LocalFields
-import com.mamaaid.pregnancy.ui.theme.Thread
+import com.mamaaid.pregnancy.ui.theme.Night
 
 /** The page that matters most, so it has no tabs and the call button never scrolls away. */
 @Composable
@@ -103,7 +104,7 @@ private fun CallBar(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val fields = LocalFields.current
     Column(
-        modifier.fillMaxWidth().background(Thread.ground),
+        modifier.fillMaxWidth().background(Night),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Section {
@@ -118,11 +119,12 @@ private fun CallBar(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(14.dp))
-                PointedButton(
+                BandedButton(
                     Strings.callAmbulance.text,
                     onClick = { context.dial(HelpContent.AMBULANCE.number) },
                     container = fields.danger,
                     content = fields.onDanger,
+                    bands = listOf(Night, Glass.Yellow.color),
                 )
             }
         }

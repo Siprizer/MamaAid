@@ -27,14 +27,17 @@ import com.mamaaid.pregnancy.content.Strings
 import com.mamaaid.pregnancy.data.ProfileStore
 import com.mamaaid.pregnancy.data.Tr
 import com.mamaaid.pregnancy.domain.Pregnancy
-import com.mamaaid.pregnancy.ui.cloth.Diamond
+import com.mamaaid.pregnancy.ui.beads.BeadTick
+import com.mamaaid.pregnancy.ui.beads.Glass
+import com.mamaaid.pregnancy.ui.components.BandedButton
 import com.mamaaid.pregnancy.ui.components.CalendarPicker
 import com.mamaaid.pregnancy.ui.components.Edge
 import com.mamaaid.pregnancy.ui.components.FieldPage
 import com.mamaaid.pregnancy.ui.components.LocalToday
-import com.mamaaid.pregnancy.ui.components.PointedButton
 import com.mamaaid.pregnancy.ui.components.RailRow
 import com.mamaaid.pregnancy.ui.components.RailWidth
+import com.mamaaid.pregnancy.ui.components.RowBead
+import com.mamaaid.pregnancy.ui.components.RowHeight
 import com.mamaaid.pregnancy.ui.components.Section
 import com.mamaaid.pregnancy.ui.components.TextLink
 import com.mamaaid.pregnancy.ui.components.TopRow
@@ -95,7 +98,7 @@ fun DatesScreen(profile: ProfileStore, initial: DateKind?, onDone: () -> Unit) {
                     title = option.title.text,
                     hint = saved?.let { Strings.savedAs.with(it.text) } ?: option.hint.text,
                     selected = kind == option,
-                    strip = option.ordinal,
+                    glass = Glass.forVisit(option.ordinal),
                     onClick = {
                         if (kind != option) {
                             kind = option
@@ -108,7 +111,7 @@ fun DatesScreen(profile: ProfileStore, initial: DateKind?, onDone: () -> Unit) {
                     val date = pickedDay?.let(LocalDate::ofEpochDay) ?: saved?.takeIf { it in range }
                     Column(Modifier.padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 24.dp)) {
                         CalendarPicker(date, range, onSelect = { pickedDay = it.toEpochDay() })
-                        PointedButton(
+                        BandedButton(
                             label = if (date == null) Strings.save.text else "${Strings.save.text} ${date.shortText}",
                             onClick = {
                                 date?.let { profile.save(option, it) }
@@ -169,13 +172,12 @@ private fun ProfileStore.save(kind: DateKind, date: LocalDate) = when (kind) {
 }
 
 @Composable
-private fun DateOption(title: String, hint: String, selected: Boolean, strip: Int, onClick: () -> Unit) {
+private fun DateOption(title: String, hint: String, selected: Boolean, glass: Glass, onClick: () -> Unit) {
     RailRow(
-        strip = strip,
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        rail = { Diamond(selected, strip = strip, size = RailWidth, row = strip) },
+        rail = { BeadTick(selected, glass, RowBead, RailWidth, RowHeight) },
     ) {
-        Column(Modifier.heightIn(min = RailWidth).padding(horizontal = 16.dp, vertical = 9.dp)) {
+        Column(Modifier.heightIn(min = RowHeight).padding(horizontal = 16.dp, vertical = 9.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(
                 hint,

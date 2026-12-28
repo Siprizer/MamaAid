@@ -120,7 +120,7 @@ class InterruptionTest {
         }
     }
 
-    /** If a page were rebuilt while it moves, its cloth would go blank and its list would jump to the top. */
+    /** If a page were rebuilt while it moves, its string would be bare and its list would jump to the top. */
     @Test
     fun `pages are built once and then left alone`() {
         val built = mutableListOf<String>()
